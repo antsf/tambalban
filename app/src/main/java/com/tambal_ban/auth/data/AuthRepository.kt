@@ -22,12 +22,14 @@ class AuthRepository(
         withContext(Dispatchers.IO) {
             try {
                 val response = supabaseService.login(LoginRequest(email, password))
-                if (response.isSuccessful && response.body() != null) {
-                    val authResponse = response.body()!!
-                    authPrefs.saveAccessToken(authResponse.accessToken)
-                    authPrefs.saveRefreshToken(authResponse.refreshToken)
-                    authPrefs.saveUserId(authResponse.user.id)
-                    authResponse.user.email?.let { authPrefs.saveEmail(it) }
+                val authResponse = response.body()
+                if (response.isSuccessful && authResponse != null) {
+                    authPrefs.saveSession(
+                        authResponse.accessToken,
+                        authResponse.refreshToken,
+                        authResponse.user.id,
+                        authResponse.user.email
+                    )
                     Result.success(authResponse)
                 } else {
                     Result.failure(Exception("Login failed: ${response.message()}"))
@@ -43,12 +45,14 @@ class AuthRepository(
             try {
                 val metadata = mapOf("full_name" to name)
                 val response = supabaseService.register(RegisterRequest(email, password, metadata))
-                if (response.isSuccessful && response.body() != null) {
-                    val authResponse = response.body()!!
-                    authPrefs.saveAccessToken(authResponse.accessToken)
-                    authPrefs.saveRefreshToken(authResponse.refreshToken)
-                    authPrefs.saveUserId(authResponse.user.id)
-                    authPrefs.saveEmail(authResponse.user.email ?: email)
+                val authResponse = response.body()
+                if (response.isSuccessful && authResponse != null) {
+                    authPrefs.saveSession(
+                        authResponse.accessToken,
+                        authResponse.refreshToken,
+                        authResponse.user.id,
+                        authResponse.user.email ?: email
+                    )
                     Result.success(authResponse)
                 } else {
                     Result.failure(Exception("Registration failed: ${response.message()}"))

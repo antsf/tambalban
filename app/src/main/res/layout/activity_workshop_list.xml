@@ -23,7 +23,8 @@
             android:background="@color/surface"
             app:navigationIcon="@drawable/ic_arrow_back"
             app:navigationIconTint="@color/on_surface"
-            app:title="Daftar Tambal Ban"
+            app:title="@string/discovery_list_title"
+            app:navigationContentDescription="@string/discovery_back"
             app:titleCentered="true"
             app:titleTextColor="@color/on_surface"
             app:titleTextAppearance="@style/TextAppearance.Guardian.TitleMedium"
@@ -46,7 +47,9 @@
                 android:id="@+id/etSearch"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Cari tambal ban..."
+                android:hint="@string/discovery_search_hint"
+                android:minHeight="56dp"
+                android:maxLines="1"
                 android:inputType="text"
                 android:imeOptions="actionSearch"
                 android:paddingVertical="12dp"
@@ -55,13 +58,29 @@
         </com.google.android.material.textfield.TextInputLayout>
     </com.google.android.material.appbar.AppBarLayout>
 
+    <TextView
+        android:id="@+id/tvLoadingStatus"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_margin="16dp"
+        android:accessibilityLiveRegion="polite"
+        android:text="@string/discovery_loading"
+        android:textAppearance="@style/TextAppearance.Guardian.BodyLarge"
+        android:textColor="@color/on_surface_variant"
+        android:visibility="gone"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/appBarLayout" />
+
     <com.facebook.shimmer.ShimmerFrameLayout
         android:id="@+id/shimmerView"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/appBarLayout"
+        android:importantForAccessibility="noHideDescendants"
+        app:shimmer_auto_start="false"
+        app:layout_constraintBottom_toTopOf="@id/adContainer"
+        app:layout_constraintTop_toBottomOf="@id/tvLoadingStatus"
     >
 
         <LinearLayout
@@ -100,34 +119,61 @@
         app:layout_constraintBottom_toBottomOf="parent"
     />
 
-    <LinearLayout
+    <androidx.core.widget.NestedScrollView
         android:id="@+id/emptyState"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:orientation="vertical"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:fillViewport="true"
         android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/adContainer"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/appBarLayout"
     >
 
-        <ImageView
-            android:layout_width="120dp"
-            android:layout_height="120dp"
-            android:src="@drawable/ic_empty_workshops"
-            app:tint="@color/on_surface_variant"
-        />
-
-        <TextView
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/empty_no_workshop_around"
-            android:textAppearance="@style/TextAppearance.Guardian.TitleMedium"
-            android:textColor="@color/on_surface"
-        />
-    </LinearLayout>
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="24dp">
+
+            <ImageView
+                android:layout_width="64dp"
+                android:layout_height="64dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_empty_workshops"
+                app:tint="@color/on_surface_variant" />
+
+            <TextView
+                android:id="@+id/tvDiscoveryTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:accessibilityLiveRegion="polite"
+                android:gravity="center"
+                android:text="@string/empty_no_workshop"
+                android:textAppearance="@style/TextAppearance.Guardian.TitleMedium"
+                android:textColor="@color/on_surface" />
+
+            <TextView
+                android:id="@+id/tvDiscoveryHelp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:text="@string/discovery_empty_help"
+                android:textAppearance="@style/TextAppearance.Guardian.BodyLarge"
+                android:textColor="@color/on_surface_variant" />
+
+            <com.tambal_ban.core.ui.TambalButton
+                android:id="@+id/btnDiscoveryRecovery"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:minHeight="56dp"
+                android:text="@string/action_try_again" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

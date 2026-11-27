@@ -15,6 +15,8 @@ import com.tambal_ban.workshop.data.Workshop
 import com.tambal_ban.auth.data.AuthRepository
 import com.tambal_ban.workshop.data.ReviewRepository
 import com.tambal_ban.workshop.data.WorkshopRepository
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 class WorkshopDetailViewModel(application: Application) : AndroidViewModel(application) {
@@ -26,17 +28,20 @@ class WorkshopDetailViewModel(application: Application) : AndroidViewModel(appli
     private val _workshop = MutableLiveData<Workshop?>()
     val workshop: LiveData<Workshop?> = _workshop
 
-    private val _uiState = MutableLiveData<WorkshopDetailUIState>()
-    val uiState: LiveData<WorkshopDetailUIState> = _uiState
+    private val _loadState = MutableLiveData<WorkshopDetailLoad>()
+    val loadState: LiveData<WorkshopDetailLoad> = _loadState
 
-    private val _reviews = MutableLiveData<List<Review>>()
+    private val _uiState = MutableLiveData<WorkshopDetailUIState?>()
+    val uiState: LiveData<WorkshopDetailUIState?> = _uiState
+
+    private val _reviews = MutableLiveData<List<Review>>(emptyList())
     val reviews: LiveData<List<Review>> = _reviews
+
+    private val _reviewsLoadFailed = MutableLiveData<Boolean>(false)
+    val reviewsLoadFailed: LiveData<Boolean> = _reviewsLoadFailed
 
     private val _isLoading = MutableLiveData<Boolean>()
     val isLoading: LiveData<Boolean> = _isLoading
-
-    private val _error = MutableLiveData<String?>()
-    val error: LiveData<String?> = _error
 
     private val _reviewSubmissionResult = MutableLiveData<Result<Unit>>()
     val reviewSubmissionResult: LiveData<Result<Unit>> = _reviewSubmissionResult
@@ -44,57 +49,130 @@ class WorkshopDetailViewModel(application: Application) : AndroidViewModel(appli
     private val _isLoggedIn = MutableLiveData<Boolean>()
     val isLoggedIn: LiveData<Boolean> = _isLoggedIn
 
+    private var requestGeneration = 0L
+    private var currentWorkshopId: String? = null
+    private var loadJob: Job? = null
+    private var reviewsJob: Job? = null
+
+    val pendingWorkshopId: String? get() = currentWorkshopId
+
     init {
         _isLoggedIn.value = authRepository.isLoggedIn()
     }
 
-    fun loadWorkshop(workshopId: String) {
-        viewModelScope.launch {
-            _isLoading.value = true
-            try {
-                val workshopResult = workshopRepository.getWorkshopById(workshopId)
-                _workshop.value = workshopResult
-                workshopResult?.let { mapToUIState(it) }
+    fun loadWorkshop(workshopId: String?) {
+        val target = workshopId?.trim()?.takeIf { it.isNotEmpty() }
+        requestGeneration++
+        val generation = requestGeneration
 
-                val reviewsResult = reviewRepository.getReviews(workshopId)
-                _reviews.value = reviewsResult.getOrDefault(emptyList())
+        reviewsJob?.cancel()
+        loadJob?.cancel()
+
+        if (target == null) {
+            currentWorkshopId = null
+            _loadState.value = WorkshopDetailLoad.NotFound
+            clearContentState()
+            return
+        }
+
+        currentWorkshopId = target
+        _isLoading.value = true
+        _loadState.value = WorkshopDetailLoad.Loading
+        _uiState.value = null
+        _workshop.value = null
+        _reviews.value = emptyList()
+        _reviewsLoadFailed.value = false
+
+        loadJob = viewModelScope.launch {
+            try {
+                val workshopResult = workshopRepository.getWorkshopById(target)
+                if (generation != requestGeneration) return@launch
+                if (workshopResult == null) {
+                    _workshop.value = null
+                    _loadState.value = WorkshopDetailLoad.NotFound
+                    return@launch
+                }
+                _workshop.value = workshopResult
+                val uiState = mapToUIState(workshopResult)
+                _uiState.value = uiState
+                _loadState.value = WorkshopDetailLoad.Content(uiState)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
-                _error.value = e.message
+                if (generation == requestGeneration) {
+                    _loadState.value = WorkshopDetailLoad.Error
+                }
             } finally {
-                _isLoading.value = false
+                if (generation == requestGeneration) {
+                    _isLoading.value = false
+                }
+            }
+        }
+
+        reviewsJob = viewModelScope.launch {
+            try {
+                val reviewsResult = reviewRepository.getReviews(target)
+                if (generation != requestGeneration) return@launch
+                _reviews.value = reviewsResult.getOrDefault(emptyList())
+                _reviewsLoadFailed.value = reviewsResult.isFailure
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                if (generation == requestGeneration) {
+                    _reviews.value = emptyList()
+                    _reviewsLoadFailed.value = true
+                }
             }
         }
     }
 
-    private fun mapToUIState(workshop: Workshop) {
-        val context = getApplication<Application>()
-
-        val statusTextRes = com.tambal_ban.R.string.status_open_now
-        val statusText = context.getString(statusTextRes)
-        val statusColor = com.tambal_ban.R.color.success
-
-        val openingHoursDisplay = workshop.openingHours
-            ?: context.getString(com.tambal_ban.R.string.open_24h)
-
-        _uiState.value = WorkshopDetailUIState(
-            id = workshop.id,
-            name = workshop.name,
-            imageUrl = workshop.imageUrl,
-            fullAddress = workshop.address ?: context.getString(com.tambal_ban.R.string.address),
-            city = workshop.city,
-            province = workshop.province,
-            phoneNumber = workshop.phone ?: context.getString(com.tambal_ban.R.string.phone_number),
-            openingHours = openingHoursDisplay,
-            rating = workshop.rating.toString(),
-            reviewCountText = "(${workshop.totalReviews} ${context.getString(com.tambal_ban.R.string.reviews)})",
-            statusText = statusText,
-            statusColorRes = statusColor
-        )
+    fun retryLoading() {
+        loadWorkshop(currentWorkshopId)
     }
+
+    fun retryReviews() {
+        val target = currentWorkshopId ?: return
+        reviewsJob?.cancel()
+        val generation = requestGeneration
+        viewModelScope.launch {
+            try {
+                val reviewsResult = reviewRepository.getReviews(target)
+                if (generation != requestGeneration) return@launch
+                _reviews.value = reviewsResult.getOrDefault(emptyList())
+                _reviewsLoadFailed.value = reviewsResult.isFailure
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                if (generation == requestGeneration) {
+                    _reviews.value = emptyList()
+                    _reviewsLoadFailed.value = true
+                }
+            }
+        }
+    }
+
+    private fun clearContentState() {
+        _uiState.value = null
+        _workshop.value = null
+        _reviews.value = emptyList()
+        _reviewsLoadFailed.value = false
+        _isLoading.value = false
+    }
+
+    private fun mapToUIState(workshop: Workshop): WorkshopDetailUIState = WorkshopDetailUIState(
+        id = workshop.id,
+        name = workshop.name,
+        imageUrl = workshop.imageUrl,
+        fullAddress = workshop.address?.takeIf { it.isNotBlank() },
+        city = workshop.city?.takeIf { it.isNotBlank() },
+        province = workshop.province?.takeIf { it.isNotBlank() },
+        phoneNumber = workshop.phone?.takeIf { it.isNotBlank() },
+        openingHours = workshop.openingHours?.takeIf { it.isNotBlank() }
+    )
 
     fun submitReview(workshopId: String, rating: Int, comment: String) {
         if (!authRepository.isLoggedIn()) {
-            _error.value = "You must be logged in to submit a review"
+            _reviewSubmissionResult.value = Result.failure(IllegalStateException("not logged in"))
             return
         }
 
@@ -111,9 +189,11 @@ class WorkshopDetailViewModel(application: Application) : AndroidViewModel(appli
             _reviewSubmissionResult.value = result
             if (result.isSuccess) {
                 AnalyticsHelper.logEvent("review_submit")
+                _isLoading.value = false
                 loadWorkshop(workshopId)
+            } else {
+                _isLoading.value = false
             }
-            _isLoading.value = false
         }
     }
 

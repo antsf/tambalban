@@ -1,5 +1,6 @@
 package com.tambal_ban.core.utils
 
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -9,37 +10,75 @@ import android.net.Uri
  */
 object IntentUtils {
 
+    private const val MIN_DIAL_DIGITS = 7
+    private const val MAX_DIAL_DIGITS = 15
+    private const val DIALABLE_EXTRA_CHARS = " ().-+"
+
+    // Indonesia bounds, shared across apps (workspace ground rule 6).
+    private const val MIN_LAT = -11.0
+    private const val MAX_LAT = 6.0
+    private const val MIN_LON = 95.0
+    private const val MAX_LON = 141.0
+
     /**
-     * Create intent to dial phone number
+     * A phone value is dialable only when it contains a real subscriber
+     * number made of digits and ordinary separators. Placeholders and
+     * short/lettered values never reach the dialer.
      */
-    fun dialPhoneNumber(context: Context, phoneNumber: String) {
+    fun isDialablePhone(phoneNumber: String?): Boolean {
+        if (phoneNumber.isNullOrBlank()) return false
+        if (phoneNumber.any { !it.isDigit() && it !in DIALABLE_EXTRA_CHARS }) return false
+        val digits = phoneNumber.count { it.isDigit() }
+        return digits in MIN_DIAL_DIGITS..MAX_DIAL_DIGITS
+    }
+
+    /**
+     * Stored value reduced to the dial string: leading "+" kept, separators removed.
+     * Returns null when [isDialablePhone] fails.
+     */
+    fun normalizeDialTarget(phoneNumber: String?): String? {
+        if (!isDialablePhone(phoneNumber)) return null
+        val trimmed = phoneNumber!!.trim()
+        val digits = trimmed.filter { it.isDigit() }
+        return if (trimmed.startsWith("+")) "+$digits" else digits
+    }
+
+    /**
+     * Coordinates are only offered for navigation when finite and inside the
+     * supported Indonesia bounds.
+     */
+    fun canNavigateTo(latitude: Double, longitude: Double): Boolean {
+        if (!latitude.isFinite() || !longitude.isFinite()) return false
+        return latitude in MIN_LAT..MAX_LAT && longitude in MIN_LON..MAX_LON
+    }
+
+    /**
+     * Create intent to dial phone number (ACTION_DIAL; no permission needed).
+     * Returns true when a handler was found and started, so callers can show
+     * an honest message instead of failing silently.
+     */
+    fun dialPhoneNumber(context: Context, phoneNumber: String): Boolean {
+        if (!isDialablePhone(phoneNumber)) return false
+        val target = normalizeDialTarget(phoneNumber)
         val intent = Intent(Intent.ACTION_DIAL).apply {
-            data = Uri.parse("tel:$phoneNumber")
+            data = Uri.parse("tel:$target")
         }
-        if (intent.resolveActivity(context.packageManager) != null) {
+        return try {
             context.startActivity(intent)
+            true
+        } catch (e: ActivityNotFoundException) {
+            false
         }
     }
 
     /**
-     * Create intent to call phone number directly (requires CALL_PHONE permission)
+     * Create intent to open navigation to a location. Returns true when a
+     * handler was found and started, so callers can show an honest message
+     * instead of failing silently.
      */
-    fun callPhoneNumber(context: Context, phoneNumber: String) {
-        val intent = Intent(Intent.ACTION_CALL).apply {
-            data = Uri.parse("tel:$phoneNumber")
-        }
-        try {
-            context.startActivity(intent)
-        } catch (e: SecurityException) {
-            // Fall back to dial if permission not granted
-            dialPhoneNumber(context, phoneNumber)
-        }
-    }
+    fun openNavigation(context: Context, latitude: Double, longitude: Double, label: String? = null): Boolean {
+        if (!canNavigateTo(latitude, longitude)) return false
 
-    /**
-     * Create intent to open navigation to a location
-     */
-    fun openNavigation(context: Context, latitude: Double, longitude: Double, label: String? = null) {
         // Try Google Maps first
         val gmmUri = Uri.parse("google.navigation:q=$latitude,$longitude&mode=d")
 
@@ -49,7 +88,7 @@ object IntentUtils {
             }
             if (mapIntent.resolveActivity(context.packageManager) != null) {
                 context.startActivity(mapIntent)
-                return
+                return true
             }
         } catch (e: Exception) {
             // Google Maps not installed
@@ -61,7 +100,7 @@ object IntentUtils {
             val wazeIntent = Intent(Intent.ACTION_VIEW, wazeUri)
             if (wazeIntent.resolveActivity(context.packageManager) != null) {
                 context.startActivity(wazeIntent)
-                return
+                return true
             }
         } catch (e: Exception) {
             // Waze not installed
@@ -69,8 +108,12 @@ object IntentUtils {
 
         // Fall back to web browser
         val webUri = Uri.parse("https://www.google.com/maps/dir/?api=1&destination=$latitude,$longitude")
-        val webIntent = Intent(Intent.ACTION_VIEW, webUri)
-        context.startActivity(webIntent)
+        return try {
+            context.startActivity(Intent(Intent.ACTION_VIEW, webUri))
+            true
+        } catch (e: ActivityNotFoundException) {
+            false
+        }
     }
 
     /**
@@ -83,4 +126,3 @@ object IntentUtils {
         context.startActivity(intent)
     }
 }
-

@@ -1,6 +1,8 @@
 package com.tambal_ban.workshop.viewmodel
 
+import android.net.Uri
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
+import com.tambal_ban.R
 import com.tambal_ban.TambalBanApp
 import com.tambal_ban.auth.data.AuthRepository
 import com.tambal_ban.workshop.data.Workshop
@@ -8,6 +10,7 @@ import com.tambal_ban.workshop.data.WorkshopRepository
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -51,6 +54,8 @@ class AddWorkshopViewModelTest {
         every { app.authRepository } returns authRepo
         every { authRepo.isLoggedIn() } returns true
         every { authRepo.getUserId() } returns "user-123"
+        every { app.getString(R.string.error_latitude_indonesia) } returns "Latitude outside Indonesia"
+        every { app.getString(R.string.error_longitude_indonesia) } returns "Longitude outside Indonesia"
         viewModel = AddWorkshopViewModel(app)
     }
 
@@ -234,5 +239,96 @@ class AddWorkshopViewModelTest {
         viewModel.submitWorkshop(form)
 
         assertTrue(viewModel.submissionResult.value!!.isFailure)
+    }
+
+    private fun seedValidDraft(): AddWorkshopFormState {
+        viewModel.updateFormField("name", "Tambal Ban Jaya")
+        viewModel.updateFormField("address", "Jl. Sudirman No. 1")
+        viewModel.updateFormField("city", "Jakarta")
+        viewModel.updateFormField("phone", "08123456789")
+        viewModel.updateFormField("province", "DKI Jakarta")
+        viewModel.updateFormField("openingHours", "08:00-20:00")
+        viewModel.updateFormField("lat", "-6.2")
+        viewModel.updateFormField("lon", "106.8")
+        viewModel.updateFormField("selectedImageUri", mockk<Uri>())
+        return requireNotNull(viewModel.formState.value)
+    }
+
+    @Test
+    fun `submitWorkshop repository failure preserves draft including photo`() = runTest {
+        val draft = seedValidDraft()
+        val failure = java.io.IOException("Offline")
+        coEvery { workshopRepo.addWorkshop(any(), any(), any(), any()) } returns Result.failure(failure)
+
+        viewModel.submitWorkshop(draft)
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        assertFalse(viewModel.isLoading.value!!)
+        assertEquals(
+            listOf(true, true, true),
+            listOf(
+                viewModel.submissionResult.value?.isFailure == true,
+                viewModel.formState.value == draft,
+                viewModel.formState.value?.selectedImageUri === draft.selectedImageUri
+            )
+        )
+        assertEquals(failure, viewModel.submissionResult.value?.exceptionOrNull())
+    }
+
+    @Test
+    fun `submitWorkshop success maps to Unit and resets draft`() = runTest {
+        val draft = seedValidDraft()
+        coEvery { workshopRepo.addWorkshop(any(), any(), any(), any()) } returns Result.success(sampleWorkshop)
+
+        viewModel.submitWorkshop(draft)
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        assertEquals(Unit, viewModel.submissionResult.value?.getOrThrow())
+        assertEquals(AddWorkshopFormState(), viewModel.formState.value)
+        assertFalse(viewModel.isLoading.value!!)
+    }
+
+    @Test
+    fun `validateForm accepts Indonesia boundaries and rejects latitude 7 and longitude 94`() {
+        val draft = seedValidDraft()
+        for ((lat, lon) in listOf(-11.0 to 95.0, -11.0 to 141.0, 6.0 to 95.0, 6.0 to 141.0)) {
+            assertTrue("Inclusive boundary $lat,$lon", viewModel.validateForm(draft.copy(lat = lat, lon = lon)))
+            assertTrue(viewModel.formErrors.value!!.isEmpty())
+        }
+
+        val latitudeAccepted = viewModel.validateForm(draft.copy(lat = 7.0))
+        val latitudeError = viewModel.formErrors.value?.containsKey("lat") == true
+        val longitudeAccepted = viewModel.validateForm(draft.copy(lon = 94.0))
+        val longitudeError = viewModel.formErrors.value?.containsKey("lon") == true
+
+        assertEquals(
+            "Both globally valid coordinates outside Indonesia must be rejected with field errors",
+            listOf(false, true, false, true),
+            listOf(latitudeAccepted, latitudeError, longitudeAccepted, longitudeError)
+        )
+    }
+
+    @Test
+    fun `submitWorkshop cancellation preserves draft clears loading and emits no failure`() = runTest {
+        val draft = seedValidDraft()
+        coEvery { workshopRepo.addWorkshop(any(), any(), any(), any()) } throws CancellationException("Canceled")
+
+        viewModel.submitWorkshop(draft)
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        assertEquals(draft, viewModel.formState.value)
+        assertNull(viewModel.submissionResult.value)
+        assertFalse(viewModel.isLoading.value!!)
+    }
+
+    @Test
+    fun `validateForm rejects nonfinite coordinates`() {
+        val draft = seedValidDraft()
+        for (coordinate in listOf(Double.NaN, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY)) {
+            assertFalse(viewModel.validateForm(draft.copy(lat = coordinate)))
+            assertNotNull(viewModel.formErrors.value?.get("lat"))
+            assertFalse(viewModel.validateForm(draft.copy(lon = coordinate)))
+            assertNotNull(viewModel.formErrors.value?.get("lon"))
+        }
     }
 }

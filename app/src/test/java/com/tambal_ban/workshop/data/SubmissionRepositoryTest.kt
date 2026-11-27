@@ -1,10 +1,16 @@
 package com.tambal_ban.workshop.data
 
 import android.content.Context
+import android.content.ContentResolver
+import android.net.Uri
+import com.tambal_ban.R
 import com.tambal_ban.core.network.SupabaseService
 import com.tambal_ban.workshop.data.database.WorkshopDbHelper
 import io.mockk.coEvery
+import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.ResponseBody.Companion.toResponseBody
@@ -40,6 +46,7 @@ class SubmissionRepositoryTest {
     @Before
     fun setUp() {
         repository = WorkshopRepository(dbHelper, service)
+        every { context.getString(R.string.error_location_outside_indonesia) } returns "Location outside Indonesia"
     }
 
     @Test
@@ -92,5 +99,41 @@ class SubmissionRepositoryTest {
         val result = repository.addWorkshop(fullSubmission, null, null, context)
 
         assertTrue(result.isSuccess)
+    }
+
+    @Test
+    fun `addWorkshop rejects invalid coordinates before reading photo uploading or inserting`() = runTest {
+        val imageUri = mockk<Uri>()
+        val resolver = mockk<ContentResolver>()
+        every { context.contentResolver } returns resolver
+        every { resolver.openInputStream(imageUri) } answers {
+            java.io.ByteArrayInputStream(byteArrayOf(1, 2, 3))
+        }
+        coEvery { service.uploadFile(any(), any(), any()) } returns Response.success<Void>(null)
+        coEvery { service.addWorkshop(any()) } returns Response.success(listOf(mockWorkshop()))
+
+        val result = repository.addWorkshop(submission.copy(lat = 7.0), imageUri, "user-123", context)
+
+        coVerify(exactly = 0) { service.uploadFile(any(), any(), any()) }
+        coVerify(exactly = 0) { service.addWorkshop(any()) }
+        io.mockk.verify(exactly = 0) { resolver.openInputStream(any()) }
+        assertTrue("Invalid coordinates must fail locally", result.isFailure)
+    }
+
+    @Test(expected = CancellationException::class)
+    fun `addWorkshop propagates cancellation instead of returning a submission failure`() = runTest {
+        val canceled = CancellationException("Canceled")
+        coEvery { service.addWorkshop(any()) } throws canceled
+        repository.addWorkshop(submission, null, null, context)
+    }
+
+    @Test
+    fun `addWorkshop rejects NaN longitude before inserting`() = runTest {
+        coEvery { service.addWorkshop(any()) } returns Response.success(listOf(mockWorkshop()))
+
+        val result = repository.addWorkshop(submission.copy(lon = Double.NaN), null, null, context)
+
+        assertTrue(result.isFailure)
+        coVerify(exactly = 0) { service.addWorkshop(any()) }
     }
 }

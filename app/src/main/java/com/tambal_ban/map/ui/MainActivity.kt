@@ -36,10 +36,12 @@ import org.osmdroid.views.overlay.mylocation.MyLocationNewOverlay
 
 /**
  * T009: MainActivity with unified state management (Loading, Empty, Error, Content).
+ * Owns its banner lifecycle independently of the workshop list screen.
  */
 class MainActivity : com.tambal_ban.core.ui.BaseActivity() {
 
     private lateinit var binding: ActivityMainBinding
+    private lateinit var adMobManager: com.tambal_ban.core.ads.AdMobManager
     private val viewModel: MainViewModel by viewModels()
     private var myLocationOverlay: MyLocationNewOverlay? = null
     private lateinit var workshopAdapter: NearbyWorkshopAdapter
@@ -90,7 +92,7 @@ class MainActivity : com.tambal_ban.core.ui.BaseActivity() {
         }
 
         // Load banner ad
-        val adMobManager = (application as com.tambal_ban.TambalBanApp).adMobManager
+        adMobManager = com.tambal_ban.core.ads.AdMobManager(this)
         adMobManager.loadBannerAd(binding.adContainer)
     }
 
@@ -232,7 +234,7 @@ class MainActivity : com.tambal_ban.core.ui.BaseActivity() {
             if (profile?.avatarUrl != null) {
                 binding.searchOverlay.progressSearchAvatar.visibility = View.VISIBLE
                 binding.searchOverlay.ivUserAvatar.load(profile.avatarUrl) {
-                    crossfade(true)
+                    crossfade(false)
                     placeholder(R.drawable.ic_avatar)
                     error(R.drawable.ic_avatar)
                     transformations(CircleCropTransformation())
@@ -286,9 +288,11 @@ class MainActivity : com.tambal_ban.core.ui.BaseActivity() {
 
         // 4. Global Sheet Visibility
         val behavior = com.google.android.material.bottomsheet.BottomSheetBehavior.from(binding.bottomSheet)
-        if (workshops.isEmpty() && !isSearching && !isLoading) {
-            behavior.state = com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_HIDDEN
-        } else if (behavior.state == com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_HIDDEN) {
+        val previousState = if (behavior.state == com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_HIDDEN)
+            MainSheetState.HIDDEN else MainSheetState.COLLAPSED
+        if (mainSheetTargetState(previousState, isLoading, error != null, workshops.size, isSearching) == MainSheetState.COLLAPSED &&
+            behavior.state == com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_HIDDEN
+        ) {
             behavior.state = com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_COLLAPSED
         }
     }
@@ -386,9 +390,9 @@ class MainActivity : com.tambal_ban.core.ui.BaseActivity() {
         binding.mapView.onResume()
         viewModel.fetchUserProfile()
         val app = application as com.tambal_ban.TambalBanApp
-        app.adMobManager.resumeBannerAd()
+        adMobManager.resumeBannerAd()
         app.inAppUpdateManager.checkForUpdate(this)
     }
-    override fun onPause() { super.onPause(); binding.mapView.onPause(); (application as com.tambal_ban.TambalBanApp).adMobManager.pauseBannerAd() }
-    override fun onDestroy() { super.onDestroy(); viewModel.stopLocationUpdates(); (application as com.tambal_ban.TambalBanApp).adMobManager.destroyBannerAd() }
+    override fun onPause() { super.onPause(); binding.mapView.onPause(); adMobManager.pauseBannerAd() }
+    override fun onDestroy() { super.onDestroy(); viewModel.stopLocationUpdates(); adMobManager.destroyBannerAd() }
 }

@@ -11,8 +11,7 @@ import io.mockk.verify
 import kotlinx.coroutines.test.runTest
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.ResponseBody.Companion.toResponseBody
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -27,14 +26,11 @@ class AuthRepositoryTest {
     @Before
     fun setUp() {
         repository = AuthRepository(service, authPrefs)
-        every { authPrefs.saveAccessToken(any()) } just runs
-        every { authPrefs.saveRefreshToken(any()) } just runs
-        every { authPrefs.saveUserId(any()) } just runs
-        every { authPrefs.saveEmail(any()) } just runs
+        every { authPrefs.saveSession(any(), any(), any(), any()) } just runs
     }
 
     @Test
-    fun `login success saves tokens and returns AuthResponse`() = runTest {
+    fun `login success saves session and returns AuthResponse`() = runTest {
         val user = User("u1", "test@example.com")
         val authResponse = AuthResponse("access", "refresh", user)
         coEvery { service.login(any()) } returns Response.success(authResponse)
@@ -42,11 +38,8 @@ class AuthRepositoryTest {
         val result = repository.login("test@example.com", "password")
 
         assertTrue(result.isSuccess)
-        assertNotNull(result.getOrNull())
-        verify { authPrefs.saveAccessToken("access") }
-        verify { authPrefs.saveRefreshToken("refresh") }
-        verify { authPrefs.saveUserId("u1") }
-        verify { authPrefs.saveEmail("test@example.com") }
+        assertEquals(authResponse, result.getOrNull())
+        verify(exactly = 1) { authPrefs.saveSession("access", "refresh", "u1", "test@example.com") }
     }
 
     @Test
@@ -58,6 +51,7 @@ class AuthRepositoryTest {
         val result = repository.login("test@example.com", "wrong")
 
         assertTrue(result.isFailure)
+        verify(exactly = 0) { authPrefs.saveSession(any(), any(), any(), any()) }
     }
 
     @Test
@@ -67,10 +61,11 @@ class AuthRepositoryTest {
         val result = repository.login("test@example.com", "password")
 
         assertTrue(result.isFailure)
+        verify(exactly = 0) { authPrefs.saveSession(any(), any(), any(), any()) }
     }
 
     @Test
-    fun `register success saves tokens and returns AuthResponse`() = runTest {
+    fun `register success saves session and returns AuthResponse`() = runTest {
         val user = User("u1", "test@example.com")
         val authResponse = AuthResponse("access", "refresh", user)
         coEvery { service.register(any()) } returns Response.success(authResponse)
@@ -78,8 +73,7 @@ class AuthRepositoryTest {
         val result = repository.register("Test User", "test@example.com", "password")
 
         assertTrue(result.isSuccess)
-        assertNotNull(result.getOrNull())
-        verify { authPrefs.saveAccessToken("access") }
-        verify { authPrefs.saveEmail("test@example.com") }
+        assertEquals(authResponse, result.getOrNull())
+        verify(exactly = 1) { authPrefs.saveSession("access", "refresh", "u1", "test@example.com") }
     }
 }

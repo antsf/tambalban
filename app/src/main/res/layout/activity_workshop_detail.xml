@@ -37,8 +37,25 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:scaleType="centerCrop"
-                    android:src="@drawable/bg_placeholder_workshop"
+                    android:src="@drawable/img_workshop_placeholder"
                     tools:ignore="ContentDescription"
+                />
+
+                <TextView
+                    android:id="@+id/tvImageHint"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="bottom|start"
+                    android:layout_marginStart="24dp"
+                    android:layout_marginBottom="12dp"
+                    android:background="@drawable/bg_chip_translucent"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="4dp"
+                    android:text="@string/detail_image_not_available"
+                    android:textAppearance="@style/TextAppearance.Guardian.LabelSmall"
+                    android:textColor="#FFFFFF"
+                    android:visibility="gone"
+                    android:importantForAccessibility="no"
                 />
 
             </FrameLayout>
@@ -80,50 +97,6 @@
                 android:fontFamily="sans-serif-black"
                 tools:text="Master Tire &amp; Rim Specialists"
             />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-            >
-
-                <RatingBar
-                    android:id="@+id/ratingBar"
-                    style="?android:attr/ratingBarStyleSmall"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:numStars="5"
-                    android:progressTint="@color/rating_star"
-                    android:rating="4.8"
-                />
-
-                <TextView
-                    android:id="@+id/tvRatingText"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="14sp"
-                    tools:text="4.8 (124 reviews)"
-                />
-
-                <TextView
-                    android:id="@+id/tvStatusBadge"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:background="@drawable/bg_status_open"
-                    android:paddingHorizontal="8dp"
-                    android:paddingVertical="2dp"
-                    android:textColor="@android:color/white"
-                    android:textSize="10sp"
-                    android:textStyle="bold"
-                    tools:text="BUKA SEKARANG"
-                />
-
-            </LinearLayout>
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -295,16 +268,26 @@
                         android:textStyle="bold"
                     />
 
-                    <TextView
-                        android:id="@+id/tvBusinessHours"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:textColor="@color/on_surface"
-                        android:textSize="16sp"
-                        tools:text="Mon - Sat: 08:00 AM - 10:00 PM\nSun: Emergency Calls Only"
-                    />
-                </LinearLayout>
+                <TextView
+                    android:id="@+id/tvBusinessHours"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textColor="@color/on_surface"
+                    android:textSize="16sp"
+                    tools:text="Mon - Sat: 08:00 AM - 10:00 PM\nSun: Emergency Calls Only"
+                />
+
+                <TextView
+                    android:id="@+id/tvBusinessHoursHint"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/detail_hours_confirm_availability"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp"
+                />
+            </LinearLayout>
+
             </LinearLayout>
 
             <!-- Reviews Section -->
@@ -330,9 +313,130 @@
                 tools:listitem="@android:layout/simple_list_item_2"
                 tools:visibility="visible" />
 
+            <!-- Reviews fetch failure: content above stays useful; this offers an explicit retry. -->
+            <LinearLayout
+                android:id="@+id/rowReviewsFailed"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:gravity="center_vertical"
+                android:orientation="vertical"
+                android:visibility="gone"
+            >
+
+                <TextView
+                    android:id="@+id/tvReviewsFailed"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/detail_reviews_failed"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp"
+                />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnReviewsRetry"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minWidth="48dp"
+                    android:minHeight="48dp"
+                    android:text="@string/action_try_again" />
+
+            </LinearLayout>
+
         </LinearLayout>
 
     </androidx.core.widget.NestedScrollView>
+
+    <!-- Detail load state overlays: loading / not found / request error. -->
+    <ProgressBar
+        android:id="@+id/detailProgressBar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:visibility="gone"
+    />
+
+    <LinearLayout
+        android:id="@+id/detailErrorState"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="32dp"
+        android:visibility="gone"
+    >
+
+        <TextView
+            android:id="@+id/tvDetailErrorTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/detail_load_failed"
+            android:textColor="@color/on_surface"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvDetailErrorMessage"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:text="@string/error_load_subtitle"
+            android:textColor="@color/text_secondary"
+            android:textSize="13sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnDetailRetry"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:minHeight="48dp"
+            android:text="@string/action_try_again" />
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/detailNotFoundState"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="32dp"
+        android:visibility="gone"
+    >
+
+        <TextView
+            android:id="@+id/tvDetailNotFoundTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/detail_not_found_title"
+            android:textColor="@color/on_surface"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvDetailNotFoundMessage"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:text="@string/detail_not_found_message"
+            android:textColor="@color/text_secondary"
+            android:textSize="13sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnDetailNotFoundBack"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:minHeight="48dp"
+            android:text="@string/detail_action_back_to_map" />
+
+    </LinearLayout>
 
     <!-- Bottom Action Bar -->
     <LinearLayout

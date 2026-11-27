@@ -89,6 +89,9 @@
     <string name="btn_cancel">Batal</string>
     <string name="hint_latitude">Latitude</string>
     <string name="hint_longitude">Longitude</string>
+    <string name="error_latitude_indonesia">Latitude harus antara -11 hingga 6</string>
+    <string name="error_longitude_indonesia">Longitude harus antara 95 hingga 141</string>
+    <string name="error_location_outside_indonesia">Lokasi harus berada di Indonesia</string>
 
     <!-- Login Screen -->
     <string name="title_login">Masuk ke Akun Anda</string>
@@ -195,4 +198,27 @@
     <string
         name="empty_help_subtitle"
     >Try expanding your search radius.</string>
+    <!-- Public discovery: recover without signing in or losing the search. -->
+    <string name="discovery_list_title">Daftar Tambal Ban</string>
+    <string name="discovery_back">Kembali</string>
+    <string name="discovery_search_hint">Cari nama atau kota</string>
+    <string name="discovery_loading">Memuat daftar tambal ban…</string>
+    <string name="discovery_search_empty">Belum ada hasil yang cocok</string>
+    <string name="discovery_search_help">Coba nama atau kota lain, atau hapus pencarian untuk melihat semua tambal ban.</string>
+    <string name="discovery_empty_help">Daftar tambal ban belum tersedia. Coba muat ulang beberapa saat lagi.</string>
+    <string name="discovery_clear_search">Hapus pencarian</string>
+    <string name="discovery_more_failed">Belum bisa memuat tambal ban berikutnya. Daftar sebelumnya tetap tersedia.</string>
+
+    <!-- Detail: truthful state and honest missing data. -->
+    <string name="detail_load_failed">Gagal memuat bengkel</string>
+    <string name="detail_not_found_title">Bengkel tidak ditemukan</string>
+    <string name="detail_not_found_message">Data tidak tersedia atau belum terverifikasi.</string>
+    <string name="detail_action_back_to_map">Kembali ke peta</string>
+    <string name="detail_hours_not_available">Jam operasional belum tersedia</string>
+    <string name="detail_hours_confirm_availability">Hubungi bengkel untuk memastikan ketersediaan.</string>
+    <string name="detail_address_not_available">Alamat belum tersedia</string>
+    <string name="detail_image_not_available">Foto belum tersedia</string>
+    <string name="error_action_no_handler">Tidak ada aplikasi yang bisa menjalankan aksi ini</string>
+    <string name="detail_reviews_failed">Gagal memuat ulasan</string>
+
 </resources>

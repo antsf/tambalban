@@ -13,10 +13,12 @@ import com.tambal_ban.TambalBanApp
 import com.tambal_ban.auth.data.Profile
 import com.tambal_ban.auth.data.AuthRepository
 import com.tambal_ban.auth.data.ProfileRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 /**
  * ViewModel for Profile-related screens.
+ * Avatar completion updates only its URL; text-save success alone closes the edit form.
  */
 class ProfileViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -34,6 +36,9 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
 
     private val _isUploading = MutableLiveData<Boolean>()
     val isUploading: LiveData<Boolean> = _isUploading
+
+    private val _avatarUrl = MutableLiveData<String>()
+    val avatarUrl: LiveData<String> = _avatarUrl
 
     private val _isUpdateSuccess = MutableLiveData<Boolean>()
     val isUpdateSuccess: LiveData<Boolean> = _isUpdateSuccess
@@ -81,30 +86,17 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
         val userId = authRepository.getUserId() ?: return
         viewModelScope.launch {
             _isUploading.value = true
-            val result = profileRepository.uploadAvatar(userId, bytes, mimeType)
-            if (result.isSuccess) {
-                val path = result.getOrNull()!!
-                // Update profile with new avatar path/url
-                // Note: For now we just pass the path, assume backend or repository handles full URL
-                updateProfileAvatar(path)
-            } else {
-                _error.value = result.exceptionOrNull()?.message
+            try {
+                val url = profileRepository.uploadAvatar(userId, bytes, mimeType).getOrThrow()
+                profileRepository.updateProfile(userId, mapOf("avatar_url" to url)).getOrThrow()
+                _avatarUrl.value = url
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _error.value = e.message
+            } finally {
                 _isUploading.value = false
             }
-        }
-    }
-
-    private fun updateProfileAvatar(path: String) {
-        val userId = authRepository.getUserId() ?: return
-        viewModelScope.launch {
-            val result = profileRepository.updateProfile(userId, mapOf("avatar_url" to path))
-            if (result.isSuccess) {
-                _isUpdateSuccess.value = true
-                getProfile()
-            } else {
-                _error.value = result.exceptionOrNull()?.message
-            }
-            _isUploading.value = false
         }
     }
 

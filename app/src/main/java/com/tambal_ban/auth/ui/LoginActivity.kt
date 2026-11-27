@@ -12,6 +12,7 @@ import androidx.appcompat.app.AppCompatActivity
 import com.tambal_ban.R
 import com.tambal_ban.core.utils.AnalyticsHelper
 import com.tambal_ban.databinding.ActivityLoginBinding
+import com.tambal_ban.map.ui.MainActivity
 
 class LoginActivity : com.tambal_ban.core.ui.BaseActivity() {
 
@@ -77,6 +78,10 @@ class LoginActivity : com.tambal_ban.core.ui.BaseActivity() {
             if (result.isSuccess) {
                 AnalyticsHelper.logLogin()
                 Toast.makeText(this, getString(R.string.welcome_back), Toast.LENGTH_SHORT).show()
+                // Logout creates a root login task; otherwise return to the existing caller.
+                if (isTaskRoot) {
+                    startActivity(Intent(this, MainActivity::class.java))
+                }
                 finish()
             } else {
                 val error = result.exceptionOrNull()?.message ?: getString(R.string.error_auth_failed)

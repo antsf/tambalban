@@ -8,12 +8,14 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.Uri
 import android.util.Log
+import com.tambal_ban.R
 import com.tambal_ban.core.network.SupabaseService
 import com.tambal_ban.core.utils.CrashlyticsHelper
 import com.tambal_ban.core.utils.GeoUtils
 import com.tambal_ban.core.utils.SupabaseConfig
 import com.tambal_ban.workshop.data.database.WorkshopDbHelper
 import com.tambal_ban.workshop.data.database.mappers.WorkshopMapper
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
@@ -102,7 +104,10 @@ class WorkshopRepository(
                     CrashlyticsHelper.logNonFatal(e, "getNearbyWorkshops failed")
                 }
             }
-            return@withContext findNearestWorkshops(lat, lon, radiusKm.toInt())
+            var workshops = findNearestWorkshops(lat, lon, radiusKm.toInt())
+            if (offset != null && offset > 0) workshops = workshops.drop(offset)
+            if (limit != null) workshops = workshops.take(limit)
+            return@withContext workshops
         }
 
     suspend fun findNearestWorkshops(
@@ -125,12 +130,12 @@ class WorkshopRepository(
                         workshop.distance = GeoUtils.calculateDistance(
                             userLat, userLng, workshop.lat, workshop.lon
                         )
-                        if (workshop.distance!! <= radiusKm) {
+                        if (workshop.verified && workshop.distance!! <= radiusKm) {
                             workshops.add(workshop)
                         }
                     }
                 }
-                return@withContext workshops.sortedBy { it.distance }
+                return@withContext workshops.sortedWith(compareBy<Workshop> { it.distance }.thenBy { it.id })
             }
 
     suspend fun getAllWorkshops(
@@ -159,8 +164,11 @@ class WorkshopRepository(
             val db = dbHelper.readableDatabase
             val cursor = db.query(
                 WorkshopDbHelper.TABLE_WORKSHOPS,
-                null, null, null, null, null, null,
-                if (limit != null) "$limit" else null
+                null,
+                "${WorkshopDbHelper.COLUMN_VERIFIED} = 1",
+                null, null, null,
+                "${WorkshopDbHelper.COLUMN_NAME} ASC, ${WorkshopDbHelper.COLUMN_ID} ASC",
+                localPagination(limit, offset)
             )
             cursor.use {
                 while (it.moveToNext()) {
@@ -214,9 +222,11 @@ class WorkshopRepository(
             val cursor = db.query(
                 WorkshopDbHelper.TABLE_WORKSHOPS,
                 null,
-                "${WorkshopDbHelper.COLUMN_NAME} LIKE ? OR ${WorkshopDbHelper.COLUMN_CITY} LIKE ?",
+                "${WorkshopDbHelper.COLUMN_VERIFIED} = 1 AND (${WorkshopDbHelper.COLUMN_NAME} LIKE ? OR ${WorkshopDbHelper.COLUMN_CITY} LIKE ?)",
                 arrayOf("%$query%", "%$query%"),
-                null, null, null
+                null, null,
+                "${WorkshopDbHelper.COLUMN_NAME} ASC, ${WorkshopDbHelper.COLUMN_ID} ASC",
+                localPagination(limit, offset)
             )
             cursor.use {
                 while (it.moveToNext()) {
@@ -225,6 +235,14 @@ class WorkshopRepository(
             }
             return@withContext workshops
         }
+
+    private fun localPagination(limit: Int?, offset: Int?): String? {
+        require(limit == null || limit >= 0) { "limit must be nonnegative" }
+        require(offset == null || offset >= 0) { "offset must be nonnegative" }
+        // Legacy SQLiteQueryBuilder accepts count or offset,count, not OFFSET or -1.
+        return if (limit == null && offset == null) null
+        else "${offset ?: 0},${limit?.toLong() ?: Long.MAX_VALUE}"
+    }
 
     suspend fun getWorkshopById(id: String): Workshop? =
             withContext(Dispatchers.IO) {
@@ -260,6 +278,13 @@ class WorkshopRepository(
         userId: String? = null,
         context: Context
     ): Result<Workshop> = withContext(Dispatchers.IO) {
+        if (!submission.lat.isFinite() || submission.lat !in -11.0..6.0 ||
+            !submission.lon.isFinite() || submission.lon !in 95.0..141.0
+        ) {
+            return@withContext Result.failure(
+                IllegalArgumentException(context.getString(R.string.error_location_outside_indonesia))
+            )
+        }
         try {
             var finalSubmission = submission
             if (imageUri != null && !userId.isNullOrBlank()) {
@@ -275,6 +300,8 @@ class WorkshopRepository(
             } else {
                 Result.failure(Exception("Submit failed: ${response.code()} ${response.message()}"))
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.e(TAG, "Error adding workshop", e)
             CrashlyticsHelper.logNonFatal(e, "addWorkshop failed")

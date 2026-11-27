@@ -90,6 +90,10 @@ class EditProfileActivity : com.tambal_ban.core.ui.BaseActivity() {
             binding.avatarView.setLoading(isUploading)
         }
 
+        viewModel.avatarUrl.observe(this) { url ->
+            binding.avatarView.loadAvatar(url)
+        }
+
         viewModel.isUpdateSuccess.observe(this) { success ->
             if (success) {
                 Toast.makeText(this, getString(R.string.success_profile_updated), Toast.LENGTH_SHORT).show()

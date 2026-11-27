@@ -10,10 +10,12 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.tambal_ban.TambalBanApp
+import com.tambal_ban.R
 import com.tambal_ban.workshop.data.WorkshopSubmission
 import com.tambal_ban.auth.data.AuthRepository
 import com.tambal_ban.workshop.data.WorkshopRepository
 import com.tambal_ban.core.location.LocationService
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 class AddWorkshopViewModel(application: Application) : AndroidViewModel(application) {
@@ -137,11 +139,11 @@ class AddWorkshopViewModel(application: Application) : AndroidViewModel(applicat
         } else if (!isValidPhoneNumber(form.phone)) {
             errors["phone"] = "Format nomor telepon tidak valid"
         }
-        if (form.lat < -90 || form.lat > 90) {
-            errors["lat"] = "Latitude harus antara -90 hingga 90"
+        if (!form.lat.isFinite() || form.lat !in -11.0..6.0) {
+            errors["lat"] = getApplication<Application>().getString(R.string.error_latitude_indonesia)
         }
-        if (form.lon < -180 || form.lon > 180) {
-            errors["lon"] = "Longitude harus antara -180 hingga 180"
+        if (!form.lon.isFinite() || form.lon !in 95.0..141.0) {
+            errors["lon"] = getApplication<Application>().getString(R.string.error_longitude_indonesia)
         }
 
         _formErrors.value = errors
@@ -173,9 +175,14 @@ class AddWorkshopViewModel(application: Application) : AndroidViewModel(applicat
                     province = form.province.takeIf { it.isNotBlank() },
                     openingHours = form.openingHours.takeIf { it.isNotBlank() }
                 )
-                workshopRepository.addWorkshop(submission, form.selectedImageUri, userId, getApplication())
-                _submissionResult.value = Result.success(Unit)
-                _formState.value = AddWorkshopFormState()  // Reset form
+                val result = workshopRepository.addWorkshop(submission, form.selectedImageUri, userId, getApplication())
+                result.exceptionOrNull()?.let { if (it is CancellationException) throw it }
+                _submissionResult.value = result.map { Unit }
+                if (result.isSuccess) {
+                    _formState.value = AddWorkshopFormState()
+                }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 _submissionResult.value = Result.failure(e)
             } finally {

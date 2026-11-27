@@ -105,17 +105,22 @@ class WorkshopListAdapter(
         fun bind(workshop: Workshop) {
             binding.apply {
                 tvName.text = workshop.name
-                tvAddress.text = workshop.address ?: "-"
-                tvDistance.text = workshop.distance?.let { String.format("%.1f km", it) } ?: ""
-                tvRating.text = String.format("%.1f", workshop.rating)
-                tvRatingCount.text = "(${workshop.totalReviews})"
-
-                tvStatus.text = "Buka"
+                tvAddress.text = workshop.address
+                    ?: workshop.city
+                    ?: root.context.getString(R.string.detail_address_not_available)
+                if (workshop.distance != null) {
+                    tvDistance.visibility = View.VISIBLE
+                    tvDistance.text = String.format("%.1f km", workshop.distance)
+                } else {
+                    tvDistance.visibility = View.GONE
+                }
+                // Public listings have no traceable rating or current opening status.
+                tvStatus.visibility = View.GONE
 
                 ivWorkshop.load(workshop.imageUrl) {
-                    crossfade(true)
-                    placeholder(R.drawable.bg_ambient_shadow)
-                    error(R.drawable.bg_ambient_shadow)
+                    crossfade(false)
+                    placeholder(R.drawable.img_workshop_placeholder)
+                    error(R.drawable.img_workshop_placeholder)
                     transformations(RoundedCornersTransformation(16f))
                 }
 

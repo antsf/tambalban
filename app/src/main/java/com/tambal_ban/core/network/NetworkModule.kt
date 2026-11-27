@@ -6,7 +6,6 @@ import com.tambal_ban.core.utils.SupabaseConfig
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
-import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 
 /**
@@ -21,13 +20,8 @@ object NetworkModule {
     }
 
     fun provideSupabaseService(authPrefs: AuthPrefs): SupabaseService {
-        val loggingInterceptor = HttpLoggingInterceptor().apply {
-            level = HttpLoggingInterceptor.Level.BODY
-        }
-
         val client = OkHttpClient.Builder()
             .addInterceptor(AuthInterceptor(authPrefs))
-            .addInterceptor(loggingInterceptor)
             .build()
 
         val retrofit = Retrofit.Builder()

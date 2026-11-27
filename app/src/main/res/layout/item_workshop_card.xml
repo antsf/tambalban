@@ -34,7 +34,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
             android:ellipsize="end"
-            android:maxLines="1"
+            android:maxLines="2"
             android:textAppearance="@style/TextAppearance.Guardian.TitleMedium"
             android:textColor="@color/on_surface"
             app:layout_constraintEnd_toStartOf="@id/tvDistance"
@@ -67,6 +67,9 @@
             tools:text="123 Street Name, City" />
 
         <LinearLayout
+            android:id="@+id/unverifiedMetadata"
+            android:visibility="gone"
+            android:importantForAccessibility="noHideDescendants"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"

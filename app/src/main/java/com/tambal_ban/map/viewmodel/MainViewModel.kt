@@ -16,11 +16,10 @@ import com.tambal_ban.core.utils.Constants
 import com.tambal_ban.auth.data.Profile
 import com.tambal_ban.auth.data.ProfileRepository
 import com.tambal_ban.auth.data.AuthRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 
 /**
@@ -57,17 +56,23 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _sheetTitle = MutableLiveData<String>("Tambal Ban Terdekat")
     val sheetTitle: LiveData<String> = _sheetTitle
 
-    private val _searchFlow = MutableStateFlow("")
+    private enum class ResultIntent { NEARBY, SEARCH }
+
+    private var resultIntent = ResultIntent.NEARBY
+    private var resultGeneration = 0L
+    private var suggestionQuery = ""
+    private val _searchFlow = MutableStateFlow(0L)
 
     init {
         viewModelScope.launch {
             @OptIn(FlowPreview::class)
             _searchFlow
                 .debounce(300)
-                .filter { it.length >= 2 }
-                .distinctUntilChanged()
-                .collect { query ->
-                    updateSearchSuggestions(query)
+                .collect { generation ->
+                    val query = suggestionQuery
+                    if (generation == _searchFlow.value && query.length >= 2) {
+                        updateSearchSuggestions(query, generation)
+                    }
                 }
         }
         fetchUserProfile()
@@ -92,11 +97,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private fun updateSearchSuggestions(query: String) {
+    private fun updateSearchSuggestions(query: String, generation: Long) {
         viewModelScope.launch {
+            if (generation != _searchFlow.value || query != suggestionQuery) return@launch
             try {
                 val list = repository.searchWorkshops(query, getApplication())
-                _searchSuggestions.value = list
+                if (generation == _searchFlow.value && query == suggestionQuery) {
+                    _searchSuggestions.value = list
+                }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 // Silently fail for suggestions
             }
@@ -115,9 +125,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun getLocationLiveData(): LiveData<Location?> = locationService.location
 
     fun onLocationUpdated(location: Location?) {
+        val generation = resultGeneration
         _userLocation.value = location
-        // Fetch workshops when location is updated if the workshop list is empty
-        if (_workshops.value.isNullOrEmpty()) {
+        if (generation != resultGeneration) return
+        // Empty search results still belong to SEARCH; GPS only bootstraps NEARBY.
+        if (resultIntent == ResultIntent.NEARBY && _workshops.value.isNullOrEmpty()) {
             location?.let {
                 fetchNearbyWorkshops(it.latitude, it.longitude)
             }
@@ -125,28 +137,60 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun fetchNearbyWorkshops(lat: Double, lon: Double, radiusKm: Int = Constants.RADIUS_3KM) {
+        val generation = ++resultGeneration
+        resultIntent = ResultIntent.NEARBY
+        _searchQuery.value = ""
+        if (generation != resultGeneration) return
         _sheetTitle.value = "Tambal Ban Terdekat"
+        if (generation != resultGeneration) return
+        _error.value = null
+        if (generation != resultGeneration) return
+        _isLoading.value = true
+        if (generation != resultGeneration) return
         viewModelScope.launch {
-            _isLoading.value = true
+            if (generation != resultGeneration) return@launch
             try {
                 val list = repository.getNearbyWorkshops(
                     lat, 
                     lon, 
-                    radiusKm * 10000, 
+                    radiusKm * 1000,
                     getApplication()
                 )
-                _workshops.value = list
+                if (generation == resultGeneration) _workshops.value = list
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
-                _error.value = e.message
+                if (generation == resultGeneration) _error.value = e.message
             } finally {
-                _isLoading.value = false
+                if (generation == resultGeneration) _isLoading.value = false
             }
         }
     }
 
     fun onSearchTextChanged(query: String) {
-        _searchFlow.value = query
+        val generation = if (query.isEmpty()) {
+            resultIntent = ResultIntent.NEARBY
+            ++resultGeneration
+        } else {
+            resultGeneration
+        }
+        if (query != suggestionQuery) {
+            suggestionQuery = query
+            _searchFlow.value++
+            _searchSuggestions.value = emptyList()
+        }
+        if (generation != resultGeneration) return
         if (query.isEmpty()) {
+            _searchQuery.value = ""
+            if (generation != resultGeneration) return
+            _sheetTitle.value = "Tambal Ban Terdekat"
+            if (generation != resultGeneration) return
+            _error.value = null
+            if (generation != resultGeneration) return
+            _isLoading.value = false
+            if (generation != resultGeneration) return
+            _workshops.value = emptyList()
+            if (generation != resultGeneration) return
             _userLocation.value?.let {
                 fetchNearbyWorkshops(it.latitude, it.longitude)
             }
@@ -154,17 +198,27 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun searchWorkshops(query: String) {
+        val generation = ++resultGeneration
+        resultIntent = ResultIntent.SEARCH
         _searchQuery.value = query
+        if (generation != resultGeneration) return
         _sheetTitle.value = "Hasil Pencarian"
+        if (generation != resultGeneration) return
+        _error.value = null
+        if (generation != resultGeneration) return
+        _isLoading.value = true
+        if (generation != resultGeneration) return
         viewModelScope.launch {
-            _isLoading.value = true
+            if (generation != resultGeneration) return@launch
             try {
                 val list = repository.searchWorkshops(query, getApplication())
-                _workshops.value = list
+                if (generation == resultGeneration) _workshops.value = list
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
-                _error.value = e.message
+                if (generation == resultGeneration) _error.value = e.message
             } finally {
-                _isLoading.value = false
+                if (generation == resultGeneration) _isLoading.value = false
             }
         }
     }

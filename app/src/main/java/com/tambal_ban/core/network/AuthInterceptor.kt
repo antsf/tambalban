@@ -1,7 +1,6 @@
 package com.tambal_ban.core.network
 
 import com.tambal_ban.core.utils.AuthPrefs
-import com.tambal_ban.core.utils.Constants
 import com.tambal_ban.core.utils.SupabaseConfig
 import okhttp3.Interceptor
 import okhttp3.Response
@@ -32,8 +31,8 @@ class AuthInterceptor(private val authPrefs: AuthPrefs) : Interceptor {
         val response = chain.proceed(requestBuilder.build())
 
         if (response.code == 401 && !isAuthRequest) {
-            // Handle unauthorized error - clear invalid tokens
-            authPrefs.clear()
+            // A delayed response must not invalidate a replacement session.
+            authPrefs.clearIfAccessTokenMatches(token)
         }
 
         return response
