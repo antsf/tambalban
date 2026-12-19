@@ -9,7 +9,7 @@ Contributions are welcome, in Indonesian or English. Kontribusi boleh dalam baha
 
 ## Making a change
 
-1. Fork the repo and branch from `version-2`, the default branch.
+1. Fork the repo and branch from `main`, the default branch.
 2. Follow the existing structure: Activity/Adapter → ViewModel → Repository → service.
 3. Put user-visible text in string resources.
 4. Use osmdroid for maps, not the Google Maps SDK.
@@ -19,7 +19,7 @@ Contributions are welcome, in Indonesian or English. Kontribusi boleh dalam baha
    ./gradlew compileDebugKotlin lint testDebugUnitTest assembleDebug
    ```
 
-6. Add a line under `[Unreleased]` in [CHANGELOG.md](CHANGELOG.md), then open a pull request against `version-2`.
+6. Add a line under `[Unreleased]` in [CHANGELOG.md](CHANGELOG.md), then open a pull request against `main`.
 
 Never commit `local.properties`, `keystore.properties`, keystores or API keys.
 
