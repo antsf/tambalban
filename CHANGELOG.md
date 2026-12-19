@@ -10,9 +10,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- Apache-2.0 license and contribution guide
 - AdMob native ads in WorkshopListActivity: injected every 5 workshop items, memory-safe destroy in onDestroy
 
 ### Changed
+- Supabase and AdMob settings are read from `local.properties` or the environment; release builds fail if any is missing
+- CI also runs for `version-2`
+- `supabase_schema.sql`: profiles are readable by their owner only, and new submissions must be unverified
 - `ad_native.xml`: restyled to match workshop card using MaterialCardView, theme colors, and "Iklan" label
 - `activity_workshop_list.xml`: RecyclerView constrained above adContainer to fix banner overlap
 - `WorkshopListAdapter`: refactored to multi-view-type adapter supporting workshop and native ad slots

@@ -1,7 +1,9 @@
 package com.tambal_ban.core.utils
 
+import com.tambal_ban.BuildConfig
+
 object SupabaseConfig {
-    const val URL = "https://xwqckmkjciptlbopmxjl.supabase.co/"
-    const val ANON_KEY = "sb_publishable_VDZL8LuKtE1kv5r0YFzypQ_sMz77ZWI"
-    const val STORAGE_PUBLIC_URL = "https://xwqckmkjciptlbopmxjl.supabase.co/storage/v1/object/public"
+    const val URL = "${BuildConfig.SUPABASE_URL}/"
+    const val ANON_KEY = BuildConfig.SUPABASE_ANON_KEY
+    const val STORAGE_PUBLIC_URL = "${BuildConfig.SUPABASE_URL}/storage/v1/object/public"
 }

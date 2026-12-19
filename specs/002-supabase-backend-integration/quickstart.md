@@ -7,8 +7,8 @@ Ensure `com.tambal_ban.utils.SupabaseConfig.kt` has your Supabase credentials:
 
 ```kotlin
 object SupabaseConfig {
-    const val URL = "https://xwqckmkjciptlbopmxjl.supabase.co/"
-    const val ANON_KEY = "sb_publishable_VDZL8LuKtE1kv5r0YFzypQ_sMz77ZWI"
+    const val URL = "https://your-project.supabase.co/"
+    const val ANON_KEY = "your-publishable-key"
 }
 ```
 

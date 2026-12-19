@@ -2,7 +2,7 @@
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning
 **Created**: 2026-04-18
-**Feature**: [spec.md](file:///Users/antasofa/Devs/Java%20&%20Kotlin/Project/tambalban/specs/011-refresh-home-screen/spec.md)
+**Feature**: [spec.md](/specs/011-refresh-home-screen/spec.md)
 
 ## Content Quality
 

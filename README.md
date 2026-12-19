@@ -34,8 +34,18 @@ sdk.dir=/path/to/Android/Sdk
 
 3. Sync Gradle — all dependencies download automatically (no manual steps)
 
-> Build secrets (Supabase URL/key, AdMob IDs) are already baked into
-> `buildConfigField` in `app/build.gradle.kts`. No `.env` needed.
+The app builds and its unit tests run without further setup, using a placeholder
+backend and Google's test ads. To load real data, create your own Supabase project,
+run [`supabase_schema.sql`](supabase_schema.sql) in it, and add to `local.properties`
+(environment variables with the same names also work):
+
+```properties
+SUPABASE_URL=https://your-project.supabase.co
+SUPABASE_ANON_KEY=your-publishable-key
+```
+
+Release builds also require `ADMOB_APP_ID`, `ADMOB_BANNER_AD_UNIT` and
+`ADMOB_NATIVE_AD_UNIT`, and stop with an error if any value is missing.
 
 ## Run on Device / Emulator
 
@@ -148,3 +158,14 @@ New features follow: **BRIEF → BUILD → TEST**
 3. `TEST: <feature>` — test agent writes + runs unit tests
 
 See [CLAUDE.md](CLAUDE.md) for full agent guidance and code conventions.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+Code: [Apache License 2.0](LICENSE).
+
+Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors,
+available under the Open Database License (ODbL). It is not covered by the code license.
