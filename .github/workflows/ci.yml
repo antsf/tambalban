@@ -6,9 +6,9 @@ concurrency:
 
 on:
   push:
-    branches: [version-2, dev]
+    branches: [main, dev]
   pull_request:
-    branches: [version-2, dev]
+    branches: [main, dev]
 
 jobs:
   check:
