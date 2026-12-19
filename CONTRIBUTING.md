@@ -5,7 +5,7 @@ Contributions are welcome, in Indonesian or English. Kontribusi boleh dalam baha
 ## Before you start
 
 - For anything larger than a small fix, open an issue first so we can agree on the approach.
-- Follow the setup steps in the [README](README.md#setup). Use your own Supabase project, not production.
+- Follow the setup steps in the [README](README.md#setup). Use your own tambalban-web instance, not production.
 
 ## Making a change
 

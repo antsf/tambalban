@@ -30,7 +30,7 @@ fun config(name: String, default: String): String = configOrNull(name) ?: defaul
 gradle.taskGraph.whenReady {
     if (allTasks.any { it.project == project && it.name in setOf("assembleRelease", "bundleRelease", "packageRelease") }) {
         val missing = listOf(
-            "SUPABASE_URL", "SUPABASE_ANON_KEY",
+            "TAMBALBAN_API_URL",
             "ADMOB_APP_ID", "ADMOB_BANNER_AD_UNIT", "ADMOB_NATIVE_AD_UNIT"
         ).filter { configOrNull(it) == null }
         if (missing.isNotEmpty()) {
@@ -52,8 +52,8 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        buildConfigField("String", "SUPABASE_URL", "\"${config("SUPABASE_URL", "https://example.invalid")}\"")
-        buildConfigField("String", "SUPABASE_ANON_KEY", "\"${config("SUPABASE_ANON_KEY", "")}\"")
+        // No trailing slash. Points at a tambalban-web deployment (github.com/antsf/tambalban-web).
+        buildConfigField("String", "TAMBALBAN_API_URL", "\"${config("TAMBALBAN_API_URL", "https://example.invalid")}\"")
 
         // Defaults are Google's public AdMob test IDs.
         buildConfigField("String", "ADMOB_BANNER_AD_UNIT", "\"${config("ADMOB_BANNER_AD_UNIT", "ca-app-pub-3940256099942544/6300978111")}\"")

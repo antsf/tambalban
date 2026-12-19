@@ -35,17 +35,20 @@ sdk.dir=/path/to/Android/Sdk
 3. Sync Gradle — all dependencies download automatically (no manual steps)
 
 The app builds and its unit tests run without further setup, using a placeholder
-backend and Google's test ads. To load real data, create your own Supabase project,
-run [`supabase_schema.sql`](supabase_schema.sql) in it, and add to `local.properties`
-(environment variables with the same names also work):
+backend and Google's test ads. The backend is
+[tambalban-web](https://github.com/antsf/tambalban-web) (Cloudflare Workers + D1). To load
+real data, run your own copy of it and add its URL, without a trailing slash, to
+`local.properties` (an environment variable with the same name also works):
 
 ```properties
-SUPABASE_URL=https://your-project.supabase.co
-SUPABASE_ANON_KEY=your-publishable-key
+TAMBALBAN_API_URL=http://10.0.2.2:8787
 ```
 
-Release builds also require `ADMOB_APP_ID`, `ADMOB_BANNER_AD_UNIT` and
-`ADMOB_NATIVE_AD_UNIT`, and stop with an error if any value is missing.
+`10.0.2.2` is your computer as seen from the Android emulator. Do not point a debug build at
+the production API.
+
+Release builds also require `TAMBALBAN_API_URL`, `ADMOB_APP_ID`, `ADMOB_BANNER_AD_UNIT`
+and `ADMOB_NATIVE_AD_UNIT`, and stop with an error if any value is missing.
 
 ## Run on Device / Emulator
 
@@ -124,7 +127,7 @@ Output: `app/build/outputs/bundle/release/app-release.aab`. Signing is configure
 | Language | Kotlin 1.9.22 |
 | UI | XML + ViewBinding, Material Design 3 |
 | Architecture | MVVM + Repository |
-| Backend | Supabase (PostgreSQL REST + Auth) |
+| Backend | [tambalban-web](https://github.com/antsf/tambalban-web) bearer API (`/api/v2`, Cloudflare D1) |
 | Maps | osmdroid 6.1.18 (OpenStreetMap) |
 | Networking | Retrofit 2 + OkHttp 4 |
 | Auth storage | EncryptedSharedPreferences |
@@ -135,7 +138,7 @@ Output: `app/build/outputs/bundle/release/app-release.aab`. Signing is configure
 ## Architecture
 
 ```
-Activity/Adapter → ViewModel → Repository → SupabaseService → Supabase REST
+Activity/Adapter → ViewModel → Repository → TambalBanApiService → tambalban-web API
 ```
 
 Package layout under `com.tambal_ban`:
