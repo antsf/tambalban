@@ -1,5 +1,7 @@
 package com.tambal_ban.core.utils
 
+import com.tambal_ban.BuildConfig
+
 object Constants {
 
     // API Endpoints
@@ -49,8 +51,8 @@ object Constants {
     const val PREF_LAST_LONGITUDE = "last_longitude"
     const val PREF_SEARCH_RADIUS = "search_radius"
 
-    // AdMob - Replace with your actual ad unit IDs
-    const val ADMOB_BANNER_AD_UNIT = "ca-app-pub-8364630765022754/8057509608"
-    const val ADMOB_NATIVE_AD_UNIT = "ca-app-pub-8364630765022754/3232446490"
+    // AdMob
+    const val ADMOB_BANNER_AD_UNIT = BuildConfig.ADMOB_BANNER_AD_UNIT
+    const val ADMOB_NATIVE_AD_UNIT = BuildConfig.ADMOB_NATIVE_AD_UNIT
 }
 
