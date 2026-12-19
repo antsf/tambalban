@@ -34,8 +34,21 @@ sdk.dir=/path/to/Android/Sdk
 
 3. Sync Gradle — all dependencies download automatically (no manual steps)
 
-> Build secrets (Supabase URL/key, AdMob IDs) are already baked into
-> `buildConfigField` in `app/build.gradle.kts`. No `.env` needed.
+The app builds and its unit tests run without further setup, using a placeholder
+backend and Google's test ads. The backend is
+[tambalban-web](https://github.com/antsf/tambalban-web) (Cloudflare Workers + D1). To load
+real data, run your own copy of it and add its URL, without a trailing slash, to
+`local.properties` (an environment variable with the same name also works):
+
+```properties
+TAMBALBAN_API_URL=http://10.0.2.2:8787
+```
+
+`10.0.2.2` is your computer as seen from the Android emulator. Do not point a debug build at
+the production API.
+
+Release builds also require `TAMBALBAN_API_URL`, `ADMOB_APP_ID`, `ADMOB_BANNER_AD_UNIT`
+and `ADMOB_NATIVE_AD_UNIT`, and stop with an error if any value is missing.
 
 ## Run on Device / Emulator
 
@@ -114,7 +127,7 @@ Output: `app/build/outputs/bundle/release/app-release.aab`. Signing is configure
 | Language | Kotlin 1.9.22 |
 | UI | XML + ViewBinding, Material Design 3 |
 | Architecture | MVVM + Repository |
-| Backend | Supabase (PostgreSQL REST + Auth) |
+| Backend | [tambalban-web](https://github.com/antsf/tambalban-web) bearer API (`/api/v2`, Cloudflare D1) |
 | Maps | osmdroid 6.1.18 (OpenStreetMap) |
 | Networking | Retrofit 2 + OkHttp 4 |
 | Auth storage | EncryptedSharedPreferences |
@@ -125,7 +138,7 @@ Output: `app/build/outputs/bundle/release/app-release.aab`. Signing is configure
 ## Architecture
 
 ```
-Activity/Adapter → ViewModel → Repository → SupabaseService → Supabase REST
+Activity/Adapter → ViewModel → Repository → TambalBanApiService → tambalban-web API
 ```
 
 Package layout under `com.tambal_ban`:
@@ -148,3 +161,14 @@ New features follow: **BRIEF → BUILD → TEST**
 3. `TEST: <feature>` — test agent writes + runs unit tests
 
 See [CLAUDE.md](CLAUDE.md) for full agent guidance and code conventions.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+Code: [Apache License 2.0](LICENSE).
+
+Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors,
+available under the Open Database License (ODbL). It is not covered by the code license.

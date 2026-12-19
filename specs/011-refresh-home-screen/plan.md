@@ -1,6 +1,6 @@
 # Implementation Plan: Refresh Home Screen Design & Search
 
-**Branch**: `011-refresh-home-screen` | **Date**: 2026-04-18 | **Spec**: [specs/011-refresh-home-screen/spec.md](file:///Users/antasofa/Devs/Java%20&%20Kotlin/Project/tambalban/specs/011-refresh-home-screen/spec.md)
+**Branch**: `011-refresh-home-screen` | **Date**: 2026-04-18 | **Spec**: [specs/011-refresh-home-screen/spec.md](/specs/011-refresh-home-screen/spec.md)
 
 ## Summary
 

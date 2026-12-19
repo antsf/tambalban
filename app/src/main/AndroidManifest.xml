@@ -30,10 +30,10 @@
         android:usesCleartextTraffic="true"
         tools:targetApi="31">
 
-        <!-- AdMob Application ID (Test ID for development) -->
+        <!-- AdMob Application ID (set in app/build.gradle.kts) -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-8364630765022754~8440652985"/>
+            android:value="${admobAppId}"/>
 
         <!-- Main Activity -->
         <activity

@@ -103,7 +103,7 @@ CREATE POLICY public_read_verified ON tambal_ban
 -- Authenticated users can submit; the row must belong to them (the
 -- set_tambal_ban_user_id trigger fills user_id from the JWT automatically).
 CREATE POLICY user_insert ON tambal_ban
-    FOR INSERT WITH CHECK (auth.role() = 'authenticated' AND user_id = auth.uid());
+    FOR INSERT WITH CHECK (auth.role() = 'authenticated' AND user_id = auth.uid() AND verified = false);
 
 -- A user can see their own unverified submissions (verified rows are covered by
 -- public_read_verified). This is per-user — not "any authenticated user".
@@ -132,9 +132,6 @@ CREATE POLICY "Users can view their own profile" ON users_profile
 
 CREATE POLICY "Users can update their own profile" ON users_profile
     FOR UPDATE USING (auth.uid() = id);
-
-CREATE POLICY "Public profiles are viewable by everyone" ON users_profile
-    FOR SELECT USING (true);
 
 -- =============================================
 -- Auto-create profile on signup

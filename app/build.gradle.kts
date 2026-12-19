@@ -15,6 +15,30 @@ if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(keystorePropertiesFile.inputStream())
 }
 
+val localPropertiesFile = rootProject.file("local.properties")
+val localProperties = Properties()
+if (localPropertiesFile.exists()) {
+    localPropertiesFile.inputStream().use { localProperties.load(it) }
+}
+
+fun configOrNull(name: String): String? =
+    (localProperties.getProperty(name) ?: System.getenv(name))?.trim()?.takeIf { it.isNotEmpty() }
+
+fun config(name: String, default: String): String = configOrNull(name) ?: default
+
+// A release must never ship with the placeholder backend or test ads.
+gradle.taskGraph.whenReady {
+    if (allTasks.any { it.project == project && it.name in setOf("assembleRelease", "bundleRelease", "packageRelease") }) {
+        val missing = listOf(
+            "TAMBALBAN_API_URL",
+            "ADMOB_APP_ID", "ADMOB_BANNER_AD_UNIT", "ADMOB_NATIVE_AD_UNIT"
+        ).filter { configOrNull(it) == null }
+        if (missing.isNotEmpty()) {
+            throw GradleException("Release build needs these in local.properties or the environment: $missing")
+        }
+    }
+}
+
 android {
     namespace = "com.tambal_ban"
     compileSdk = 35
@@ -28,11 +52,13 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        buildConfigField("String", "SUPABASE_URL", "\"https://xwqckmkjciptlbopmxjl.supabase.co\"")
-        buildConfigField("String", "SUPABASE_ANON_KEY", "\"sb_publishable_VDZL8LuKtE1kv5r0YFzypQ_sMz77ZWI\"")
+        // No trailing slash. Points at a tambalban-web deployment (github.com/antsf/tambalban-web).
+        buildConfigField("String", "TAMBALBAN_API_URL", "\"${config("TAMBALBAN_API_URL", "https://example.invalid")}\"")
 
-        buildConfigField("String", "ADMOB_BANNER_AD_UNIT", "\"ca-app-pub-8364630765022754/8057509608\"")
-        buildConfigField("String", "ADMOB_NATIVE_AD_UNIT", "\"ca-app-pub-8364630765022754/3232446490\"")
+        // Defaults are Google's public AdMob test IDs.
+        buildConfigField("String", "ADMOB_BANNER_AD_UNIT", "\"${config("ADMOB_BANNER_AD_UNIT", "ca-app-pub-3940256099942544/6300978111")}\"")
+        buildConfigField("String", "ADMOB_NATIVE_AD_UNIT", "\"${config("ADMOB_NATIVE_AD_UNIT", "ca-app-pub-3940256099942544/2247696110")}\"")
+        manifestPlaceholders["admobAppId"] = config("ADMOB_APP_ID", "ca-app-pub-3940256099942544~3347511713")
     }
 
     signingConfigs {

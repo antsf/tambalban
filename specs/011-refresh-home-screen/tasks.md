@@ -1,7 +1,7 @@
 # Tasks: Refresh Home Screen Design
 
 **Input**: Design documents from `/specs/011-refresh-home-screen/`
-**Prerequisites**: [plan.md](file:///Users/antasofa/Devs/Java%20&%20Kotlin/Project/tambalban/specs/011-refresh-home-screen/plan.md), [spec.md](file:///Users/antasofa/Devs/Java%20&%20Kotlin/Project/tambalban/specs/011-refresh-home-screen/spec.md), [research.md](file:///Users/antasofa/Devs/Java%20&%20Kotlin/Project/tambalban/specs/011-refresh-home-screen/research.md), [data-model.md](file:///Users/antasofa/Devs/Java%20&%20Kotlin/Project/tambalban/specs/011-refresh-home-screen/data-model.md)
+**Prerequisites**: [plan.md](/specs/011-refresh-home-screen/plan.md), [spec.md](/specs/011-refresh-home-screen/spec.md), [research.md](/specs/011-refresh-home-screen/research.md), [data-model.md](/specs/011-refresh-home-screen/data-model.md)
 
 **Tests**: Tests are not explicitly requested. Implementation focuses on UI/UX fidelity.
 
@@ -90,7 +90,7 @@
 
 - [x] T017 Implement marker click-to-sheet focus in `HomeActivity.kt`
 - [x] T018 Add smooth map pan animations in `app/src/main/java/com/tambal_ban/utils/MapUtils.kt`
-- [x] T019 Run [quickstart.md](file:///Users/antasofa/Devs/Java%20&%20Kotlin/Project/tambalban/specs/011-refresh-home-screen/quickstart.md) validation
+- [x] T019 Run [quickstart.md](/specs/011-refresh-home-screen/quickstart.md) validation
 
 ---
 
