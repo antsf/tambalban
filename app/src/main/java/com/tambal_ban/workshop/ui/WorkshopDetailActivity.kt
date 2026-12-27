@@ -1,5 +1,6 @@
 package com.tambal_ban.workshop.ui
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.MenuItem
 import android.view.View
@@ -7,6 +8,9 @@ import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import coil.load
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.tambal_ban.TambalBanApp
+import com.tambal_ban.auth.ui.LoginActivity
 import com.tambal_ban.R
 import com.tambal_ban.core.ui.BaseActivity
 import com.tambal_ban.core.utils.AnalyticsHelper
@@ -55,6 +59,8 @@ class WorkshopDetailActivity : BaseActivity() {
             }
         }
 
+        binding.btnSuggest.setOnClickListener { chooseSuggestion() }
+
         binding.btnNavigate.setOnClickListener {
             viewModel.workshop.value?.let { workshop ->
                 AnalyticsHelper.logEvent("navigate_to_workshop")
@@ -66,6 +72,22 @@ class WorkshopDetailActivity : BaseActivity() {
                 )
             }
         }
+    }
+
+    private fun chooseSuggestion() {
+        val id = workshopId ?: return
+        if (!(application as TambalBanApp).authRepository.isLoggedIn()) {
+            Toast.makeText(this, getString(R.string.suggest_login), Toast.LENGTH_SHORT).show()
+            startActivity(Intent(this, LoginActivity::class.java))
+            return
+        }
+        val kinds = SuggestChangeActivity.Kind.values()
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.suggest_title)
+            .setItems(kinds.map { getString(it.title) }.toTypedArray()) { _, which ->
+                startActivity(SuggestChangeActivity.intent(this, id, kinds[which]))
+            }
+            .show()
     }
 
     private fun setupRecyclerView() {

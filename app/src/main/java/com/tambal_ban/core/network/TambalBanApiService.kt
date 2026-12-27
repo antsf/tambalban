@@ -4,6 +4,7 @@ import com.tambal_ban.workshop.data.*
 
 import com.tambal_ban.auth.*
 import com.tambal_ban.workshop.*
+import kotlinx.serialization.json.JsonObject
 import okhttp3.MultipartBody
 import retrofit2.Response
 import retrofit2.http.*
@@ -44,6 +45,21 @@ interface TambalBanApiService {
 
     @POST("api/v2/workshops")
     suspend fun addWorkshop(@Body submission: WorkshopSubmission): Response<Workshop>
+
+
+    // --- Suggestions (F5) ---
+
+    @GET("api/v2/workshops/{id}")
+    suspend fun getWorkshopFields(@Path("id") id: String): Response<WorkshopFields>
+
+    @GET("api/v2/workshops/{id}/twins")
+    suspend fun getTwins(@Path("id") id: String): Response<List<Twin>>
+
+    @POST("api/v2/workshops/{id}/changes")
+    suspend fun submitChange(@Path("id") id: String, @Body change: JsonObject): Response<Unit>
+
+    @GET("api/v2/me/changes")
+    suspend fun getMyChanges(): Response<List<OwnChange>>
 
 
     // --- User Profile ---

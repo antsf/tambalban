@@ -298,6 +298,14 @@
                 </LinearLayout>
             </LinearLayout>
 
+            <com.tambal_ban.core.ui.TambalButton
+                android:id="@+id/btnSuggest"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                app:btnText="@string/suggest_title"
+                app:btnVariant="outlined" />
+
             <!-- Reviews Section -->
             <TextView
                 android:id="@+id/tvReviewsSection"
