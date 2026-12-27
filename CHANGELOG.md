@@ -13,10 +13,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - *Usulkan perubahan* on a workshop's page: update its data, move a wrong pin, or report it closed or
   duplicate. *Usulan saya* on Profil shows what became of each. Needs the matching `/api/v2` routes of
   tambalban-web to be live.
-
-## [Unreleased]
-
-### Added
 - Apache-2.0 license and contribution guide
 - AdMob native ads in WorkshopListActivity: injected every 5 workshop items, memory-safe destroy in onDestroy
 
