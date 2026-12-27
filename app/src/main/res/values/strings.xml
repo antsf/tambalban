@@ -195,4 +195,49 @@
     <string
         name="empty_help_subtitle"
     >Try expanding your search radius.</string>
+
+    <!-- Suggest a change -->
+    <string name="suggest_title">Usulkan perubahan</string>
+    <string name="suggest_data">Lengkapi atau perbarui data</string>
+    <string name="suggest_location">Lokasi pin salah</string>
+    <string name="suggest_closed">Bengkel sudah tutup</string>
+    <string name="suggest_duplicate">Ini data ganda</string>
+    <string name="suggest_login">Masuk dulu untuk mengusulkan perubahan</string>
+    <string name="suggest_load_failed">Gagal memuat. Periksa koneksi lalu coba lagi.</string>
+    <string name="suggest_retry">Coba lagi</string>
+    <string name="suggest_send">Kirim usulan</string>
+    <string name="suggest_sent">Terima kasih. Admin akan memeriksanya.</string>
+    <string name="suggest_failed">Gagal mengirim. Coba lagi.</string>
+    <string name="suggest_address">Alamat</string>
+    <string name="suggest_phone">Telepon</string>
+    <string name="suggest_is_whatsapp">Nomor ini juga WhatsApp</string>
+    <string name="suggest_services">Layanan</string>
+    <string name="suggest_photo">Pilih foto baru (opsional)</string>
+    <string name="suggest_photo_chosen">Foto dipilih</string>
+    <string name="suggest_note">Catatan untuk admin (opsional)</string>
+    <string name="suggest_pin_hint">Geser peta sampai pin tepat di bengkel.</string>
+    <string name="suggest_moved">Dipindah %1$d m</string>
+    <string name="suggest_old_pin">Posisi sekarang</string>
+    <string name="suggest_closed_question">Bagaimana keadaannya?</string>
+    <string name="closed_permanent">Tutup permanen</string>
+    <string name="closed_moved">Sudah pindah</string>
+    <string name="closed_unsure">Tidak yakin</string>
+    <string name="suggest_duplicate_question">Sama dengan bengkel yang mana?</string>
+    <string name="suggest_no_twins">Tidak ada bengkel lain yang tayang dalam 200 m.</string>
+    <string name="suggest_pick_one">Pilih salah satu dulu.</string>
+    <string name="my_changes">Usulan saya</string>
+    <string name="my_changes_empty">Belum ada usulan.</string>
+    <string name="change_pending">Sedang ditinjau</string>
+    <string name="change_applied">Diterapkan</string>
+    <string name="change_partial">Diterapkan sebagian</string>
+    <string name="change_rejected">Ditolak</string>
+    <string name="change_reason">Alasan: %1$s</string>
+    <string name="service_motorcycle">Ban motor</string>
+    <string name="service_car">Ban mobil</string>
+    <string name="service_truck">Ban truk</string>
+    <string name="service_tubeless">Tambal tubeless</string>
+    <string name="service_vulcanizer">Vulkanisir</string>
+    <string name="service_balancing">Balancing</string>
+    <string name="service_spooring">Spooring</string>
+    <string name="service_roadside">Servis panggilan</string>
 </resources>

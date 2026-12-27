@@ -5,6 +5,9 @@ import com.tambal_ban.auth.viewmodel.*
 import com.tambal_ban.auth.data.*
 
 import android.content.Intent
+import androidx.lifecycle.lifecycleScope
+import com.tambal_ban.workshop.ui.SuggestChangeActivity
+import kotlinx.coroutines.launch
 import android.content.res.Configuration
 import android.net.Uri
 import android.os.Bundle
@@ -89,6 +92,34 @@ class ProfileActivity : com.tambal_ban.core.ui.BaseActivity() {
         }
     }
 
+    private fun showMyChanges() {
+        lifecycleScope.launch {
+            val changes = runCatching { (application as TambalBanApp).apiService.getMyChanges().body() }.getOrNull()
+            val rows = changes?.map { change ->
+                val title = SuggestChangeActivity.Kind.values().firstOrNull { it.wire == change.kind } ?: SuggestChangeActivity.Kind.DATA
+                val status = getString(
+                    when (change.status) {
+                        "applied" -> R.string.change_applied
+                        "partially_applied" -> R.string.change_partial
+                        "rejected" -> R.string.change_rejected
+                        else -> R.string.change_pending
+                    }
+                )
+                val reason = change.decisionNote?.takeIf { change.status == "rejected" }?.let { "\n" + getString(R.string.change_reason, it) }.orEmpty()
+                "${change.name}\n${getString(title.title)} · $status$reason"
+            }
+            val dialog = MaterialAlertDialogBuilder(this@ProfileActivity)
+                .setTitle(R.string.my_changes)
+                .setPositiveButton(R.string.dialog_confirm, null)
+            when {
+                rows == null -> dialog.setMessage(R.string.suggest_load_failed)
+                rows.isEmpty() -> dialog.setMessage(R.string.my_changes_empty)
+                else -> dialog.setItems(rows.toTypedArray(), null)
+            }
+            if (!isFinishing) dialog.show()
+        }
+    }
+
     private fun setupListeners() {
         binding.toolbar.setNavigationOnClickListener {
             finish()
@@ -103,6 +134,8 @@ class ProfileActivity : com.tambal_ban.core.ui.BaseActivity() {
             val intent = Intent(this, AddWorkshopActivity::class.java)
             startActivity(intent)
         }
+
+        binding.btnMyChanges.setOnClickListener { showMyChanges() }
 
         binding.btnRateUs.setOnClickListener {
             openPlayStore()

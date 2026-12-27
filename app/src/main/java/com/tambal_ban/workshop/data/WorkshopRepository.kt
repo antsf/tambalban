@@ -265,7 +265,7 @@ class WorkshopRepository(
         }
     }
 
-    private suspend fun uploadImage(imageUri: Uri, context: Context): String {
+    suspend fun uploadImage(imageUri: Uri, context: Context): String {
         val bytes = context.contentResolver.openInputStream(imageUri)?.readBytes()
             ?: throw Exception("Cannot read image from URI")
         val body = bytes.toRequestBody("image/jpeg".toMediaType())

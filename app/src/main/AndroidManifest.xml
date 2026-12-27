@@ -67,6 +67,11 @@
             android:parentActivityName=".map.ui.MainActivity"
             android:theme="@style/Theme.TambalBan" />
 
+        <activity
+            android:name=".workshop.ui.SuggestChangeActivity"
+            android:exported="false"
+            android:theme="@style/Theme.TambalBan" />
+
         <!-- Workshop List Activity -->
         <activity
             android:name=".workshop.ui.WorkshopListActivity"
