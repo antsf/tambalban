@@ -71,7 +71,7 @@ class WorkshopDetailViewModel(application: Application) : AndroidViewModel(appli
 
         val statusTextRes = com.tambal_ban.R.string.status_open_now
         val statusText = context.getString(statusTextRes)
-        val statusColor = com.tambal_ban.R.color.success
+        val statusColor = com.tambal_ban.R.color.success_container
 
         val openingHoursDisplay = workshop.openingHours
             ?: context.getString(com.tambal_ban.R.string.open_24h)

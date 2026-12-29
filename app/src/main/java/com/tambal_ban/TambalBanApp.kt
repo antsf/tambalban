@@ -5,6 +5,7 @@ import com.tambal_ban.workshop.data.*
 import android.app.Application
 import android.content.ComponentCallbacks2
 import android.util.Log
+import androidx.appcompat.app.AppCompatDelegate
 import com.google.firebase.ktx.Firebase
 import com.google.firebase.analytics.ktx.analytics
 import com.tambal_ban.core.ads.AdMobManager
@@ -70,6 +71,9 @@ class TambalBanApp : Application() {
 
         // Initialize AuthPrefs
         authPrefs = AuthPrefs(this)
+
+        // Before the first screen, so its system bars match the chosen theme
+        AppCompatDelegate.setDefaultNightMode(authPrefs.getNightMode())
 
         // Initialize TambalBanApiService
         apiService = NetworkModule.provideApiService(authPrefs)

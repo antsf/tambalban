@@ -22,7 +22,6 @@
         <attr name="btnLoading" format="boolean" />
         <attr name="btnVariant" format="enum">
             <enum name="primary" value="0" />
-            <enum name="secondary" value="1" />
             <enum name="outlined" value="2" />
         </attr>
         <attr name="btnBackgroundColor" format="color" />

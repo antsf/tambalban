@@ -35,7 +35,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/ad_label"
-                    android:textSize="10sp"
+                    android:textSize="12sp"
                     android:textColor="@color/on_primary"
                     android:background="@drawable/bg_ad_label"
                     android:paddingHorizontal="6dp"

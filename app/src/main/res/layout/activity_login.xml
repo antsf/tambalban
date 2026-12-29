@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fitsSystemWindows="true"
-    android:background="@drawable/bg_login_gradient"
+    android:background="@color/surface"
 >
 
     <LinearLayout
@@ -36,7 +36,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:text="@string/login_subtitle"
-            android:textColor="@color/text_secondary"
+            android:textColor="@color/on_surface_variant"
             android:textSize="14sp"
         />
 
@@ -83,7 +83,8 @@
                 android:layout_height="wrap_content"
                 android:layout_alignParentEnd="true"
                 android:text="@string/action_forgot_password"
-                android:textColor="@color/primary"
+                android:textColor="@color/accent"
+                android:textStyle="bold"
                 android:textSize="14sp"
             />
 
@@ -130,7 +131,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/action_register"
-                android:textColor="@color/primary"
+                android:textColor="@color/accent"
+                android:textStyle="bold"
             />
         </LinearLayout>
 

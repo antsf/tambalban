@@ -118,7 +118,7 @@
                     android:layout_width="20dp"
                     android:layout_height="20dp"
                     android:src="@drawable/ic_arrow_forward"
-                    app:tint="@color/outline_variant_ghost" />
+                    app:tint="@color/on_surface_variant" />
             </LinearLayout>
 
             <LinearLayout
@@ -149,7 +149,7 @@
                     android:layout_width="20dp"
                     android:layout_height="20dp"
                     android:src="@drawable/ic_arrow_forward"
-                    app:tint="@color/outline_variant_ghost" />
+                    app:tint="@color/on_surface_variant" />
             </LinearLayout>
 
             <TextView
@@ -218,9 +218,16 @@
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:src="@drawable/ic_edit"
+                    app:tint="@color/primary" />
+
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
                     android:layout_weight="1"
                     android:text="@string/my_changes"
                     style="@style/TextAppearance.Guardian.BodyLarge" />
@@ -229,7 +236,7 @@
                     android:layout_width="20dp"
                     android:layout_height="20dp"
                     android:src="@drawable/ic_arrow_forward"
-                    app:tint="@color/outline_variant_ghost" />
+                    app:tint="@color/on_surface_variant" />
             </LinearLayout>
 
             <LinearLayout
@@ -260,7 +267,7 @@
                     android:layout_width="20dp"
                     android:layout_height="20dp"
                     android:src="@drawable/ic_arrow_forward"
-                    app:tint="@color/outline_variant_ghost" />
+                    app:tint="@color/on_surface_variant" />
             </LinearLayout>
 
             <LinearLayout
@@ -291,7 +298,7 @@
                     android:layout_width="20dp"
                     android:layout_height="20dp"
                     android:src="@drawable/ic_arrow_forward"
-                    app:tint="@color/outline_variant_ghost" />
+                    app:tint="@color/on_surface_variant" />
             </LinearLayout>
 
             <TextView

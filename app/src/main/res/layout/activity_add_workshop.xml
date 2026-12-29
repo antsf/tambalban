@@ -230,7 +230,7 @@
                 android:focusable="true"
                 app:cardCornerRadius="@dimen/radius_md"
                 app:cardElevation="0dp"
-                app:strokeColor="@color/outline_variant_ghost"
+                app:strokeColor="@color/divider"
                 app:strokeWidth="1dp"
             >
 
