@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - AdMob native ads in WorkshopListActivity: injected every 5 workshop items, memory-safe destroy in onDestroy
 
 ### Changed
+- `compileSdk` and `targetSdk` raised to 36 (Android 16), required by Google Play for updates
 - **Backend moved from Supabase to the tambalban-web bearer API** (`/api/v2`, Cloudflare D1).
   Sessions are opaque bearer tokens with no refresh flow, and the server decides the user id.
   Workshop and avatar photos upload as multipart.
