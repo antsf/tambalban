@@ -1,49 +1,49 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <style name="Theme.TambalBan" parent="Theme.Material3.Light.NoActionBar">
-        <!-- Generic Mapping for Guardian Brand -->
-        <item name="colorPrimary">@color/primary</item>
+    <!-- One theme for light and dark: the colors change in values-night/colors.xml -->
+    <style name="Theme.TambalBan" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/accent</item>
         <item name="colorOnPrimary">@color/on_primary</item>
         <item name="colorPrimaryContainer">@color/primary_container</item>
         <item name="colorOnPrimaryContainer">@color/on_primary_container</item>
-        
-        <!-- Surface Architecture (The No-Line Rule) -->
+        <item name="colorSecondary">@color/accent</item>
+        <item name="colorOnSecondary">@color/on_primary</item>
+        <item name="colorSecondaryContainer">@color/primary_container</item>
+        <item name="colorOnSecondaryContainer">@color/on_primary_container</item>
+        <item name="colorTertiary">@color/accent</item>
+        <item name="colorOnTertiary">@color/on_primary</item>
+        <item name="colorTertiaryContainer">@color/primary_container</item>
+        <item name="colorOnTertiaryContainer">@color/on_primary_container</item>
+        <item name="colorError">@color/error</item>
+        <item name="colorOnError">@color/on_error</item>
         <item name="android:colorBackground">@color/surface</item>
+        <item name="colorOnBackground">@color/on_surface</item>
         <item name="colorSurface">@color/surface</item>
         <item name="colorOnSurface">@color/on_surface</item>
         <item name="colorSurfaceVariant">@color/surface_container_low</item>
         <item name="colorOnSurfaceVariant">@color/on_surface_variant</item>
-        
-        <!-- Typography Mapping -->
+        <item name="colorSurfaceContainerLowest">@color/surface_container_lowest</item>
+        <item name="colorSurfaceContainerLow">@color/surface_container_lowest</item>
+        <item name="colorSurfaceContainer">@color/surface_container_lowest</item>
+        <item name="colorSurfaceContainerHigh">@color/surface_container_lowest</item>
+        <item name="colorSurfaceContainerHighest">@color/surface_container_low</item>
+        <item name="colorOutline">@color/field_stroke</item>
+        <item name="colorOutlineVariant">@color/divider</item>
+        <item name="elevationOverlayEnabled">false</item>
+
         <item name="textAppearanceDisplayLarge">@style/TextAppearance.Guardian.DisplayLarge</item>
         <item name="textAppearanceDisplaySmall">@style/TextAppearance.Guardian.DisplaySmall</item>
         <item name="textAppearanceHeadlineLarge">@style/TextAppearance.Guardian.HeadlineLarge</item>
+        <item name="textAppearanceHeadlineMedium">@style/TextAppearance.Guardian.HeadlineMedium</item>
         <item name="textAppearanceTitleLarge">@style/TextAppearance.Guardian.TitleLarge</item>
         <item name="textAppearanceBodyLarge">@style/TextAppearance.Guardian.BodyLarge</item>
         <item name="textAppearanceLabelMedium">@style/TextAppearance.Guardian.LabelMedium</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.Guardian.TitleLarge</item>
 
-        <!-- Components Geometry -->
-        <item name="cornerRadius">@dimen/radius_xl</item>
-        
-        <!-- Status Bar & Edge-to-Edge -->
+        <item name="cornerRadius">@dimen/radius_md</item>
+
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLayoutInDisplayCutoutMode" tools:targetApi="27">shortEdges</item>
-    </style>
-
-    <!-- Bottom Sheet Base Contract -->
-    <style name="Theme.Guardian.BottomSheet" parent="Theme.Material3.Light.BottomSheetDialog">
-        <item name="bottomSheetStyle">@style/Widget.Guardian.BottomSheet</item>
-    </style>
-
-    <style name="Widget.Guardian.BottomSheet" parent="Widget.Material3.BottomSheet">
-        <item name="shapeAppearanceOverlay">@style/ShapeAppearance.Guardian.BottomSheet</item>
-        <item name="backgroundTint">@color/surface_container_lowest</item>
-    </style>
-
-    <style name="ShapeAppearance.Guardian.BottomSheet" parent="">
-        <item name="cornerFamily">rounded</item>
-        <item name="cornerSizeTopLeft">@dimen/radius_lg</item>
-        <item name="cornerSizeTopRight">@dimen/radius_lg</item>
     </style>
 </resources>

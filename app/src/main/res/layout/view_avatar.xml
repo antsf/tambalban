@@ -14,7 +14,7 @@
         android:scaleType="centerCrop"
         android:src="@drawable/ic_person"
         app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Full"
-        app:strokeColor="@color/outline_variant_ghost"
+        app:strokeColor="@color/divider"
         app:strokeWidth="2dp"
     />
 
@@ -26,7 +26,7 @@
         android:layout_margin="0dp"
         android:clickable="true"
         android:focusable="true"
-        app:cardBackgroundColor="@color/primary"
+        app:cardBackgroundColor="@color/signal"
         app:cardCornerRadius="14dp"
         app:cardElevation="2dp"
         app:strokeColor="@color/surface"
@@ -38,7 +38,7 @@
             android:layout_height="16dp"
             android:layout_gravity="center"
             android:src="@drawable/ic_edit"
-            app:tint="@color/on_primary"
+            app:tint="@color/ink"
         />
 
     </com.google.android.material.card.MaterialCardView>

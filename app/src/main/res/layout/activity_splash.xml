@@ -8,8 +8,9 @@
     <com.google.android.material.progressindicator.CircularProgressIndicator
         android:layout_width="48dp"
         android:layout_height="48dp"
-        android:layout_gravity="center"
-        app:indicatorColor="@color/primary"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="96dp"
+        app:indicatorColor="@color/signal"
         style="@style/Widget.Material3.CircularProgressIndicator" />
 
 </FrameLayout>

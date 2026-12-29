@@ -75,24 +75,22 @@ class TambalButton @JvmOverloads constructor(
 
     private fun setupVariant(variant: Int) {
         when (variant) {
-            1 -> { // Secondary
-                button.setBackgroundTintList(ColorStateList.valueOf(context.getColor(R.color.secondary)))
-                button.setTextColor(context.getColor(R.color.white))
-                progressBar.setIndicatorColor(context.getColor(R.color.white))
-            }
-
             2 -> { // Outlined
                 button.backgroundTintList = ColorStateList.valueOf(android.graphics.Color.TRANSPARENT)
-                button.setStrokeColorResource(R.color.primary)
+                button.setStrokeColorResource(R.color.outline)
                 button.strokeWidth = (2 * context.resources.displayMetrics.density).toInt()
                 button.setTextColor(context.getColor(R.color.primary))
+                button.setIconTintResource(R.color.primary)
                 progressBar.setIndicatorColor(context.getColor(R.color.primary))
             }
 
             else -> { // Primary
-                button.backgroundTintList = ColorStateList.valueOf(context.getColor(R.color.primary))
-                button.setTextColor(context.getColor(R.color.white))
-                progressBar.setIndicatorColor(context.getColor(R.color.white))
+                button.backgroundTintList = ColorStateList.valueOf(context.getColor(R.color.signal))
+                button.setStrokeColorResource(R.color.accent)
+                button.strokeWidth = (2 * context.resources.displayMetrics.density).toInt()
+                button.setTextColor(context.getColor(R.color.ink))
+                button.setIconTintResource(R.color.ink)
+                progressBar.setIndicatorColor(context.getColor(R.color.ink))
             }
         }
     }

@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - AdMob native ads in WorkshopListActivity: injected every 5 workshop items, memory-safe destroy in onDestroy
 
 ### Changed
+- New look, shared with the website: ink, white and signal yellow, Passion One headings, 12 dp corners, tyre logo as
+  app icon, splash and map marker. The dark theme follows
 - **Backend moved from Supabase to the tambalban-web bearer API** (`/api/v2`, Cloudflare D1).
   Sessions are opaque bearer tokens with no refresh flow, and the server decides the user id.
   Workshop and avatar photos upload as multipart.
@@ -38,6 +40,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   review. Review deletion is now admin-only via the service role.
 
 ### Fixed
+- System navigation buttons now follow the theme chosen in the app from the first screen
+- Removed five font files that were saved web pages, not fonts
 - ProGuard/R8 config keeps kotlinx-serialization classes — release builds no longer crash
   on JSON deserialization
 
