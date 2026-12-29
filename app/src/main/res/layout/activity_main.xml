@@ -1,12 +1,19 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<androidx.coordinatorlayout.widget.CoordinatorLayout
+<LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fitsSystemWindows="true"
+    android:background="@color/surface"
+    android:orientation="vertical"
     tools:context=".map.ui.MainActivity"
+>
+
+<androidx.coordinatorlayout.widget.CoordinatorLayout
+    android:layout_width="match_parent"
+    android:layout_height="0dp"
+    android:layout_weight="1"
 >
 
     <!-- T007: Map View Base Layer -->
@@ -22,7 +29,7 @@
         layout="@layout/view_search_overlay"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_margin="16dp"
+        android:layout_margin="12dp"
     />
 
     <!-- T012: Interactive Bottom Sheet -->
@@ -33,6 +40,7 @@
         android:layout_height="wrap_content"
         app:cardElevation="12dp"
         app:strokeWidth="0dp"
+        app:cardPreventCornerOverlap="false"
         app:behavior_draggable="true"
         app:behavior_hideable="true"
         app:behavior_peekHeight="0dp"
@@ -51,54 +59,57 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="8dp"
-                android:background="@color/surface_container_lowest"
+                android:paddingHorizontal="20dp"
+                android:paddingTop="10dp"
+                android:paddingBottom="12dp"
             >
 
                 <!-- Drag Handle -->
                 <View
-                    android:layout_width="32dp"
+                    android:layout_width="40dp"
                     android:layout_height="4dp"
                     android:layout_gravity="center_horizontal"
-                    android:layout_marginBottom="16dp"
-                    android:background="@color/divider"
+                    android:layout_marginBottom="8dp"
+                    android:background="@color/field_stroke"
                 />
 
-                <RelativeLayout
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:baselineAligned="true"
+                    android:orientation="horizontal"
                 >
 
                     <TextView
                         android:id="@+id/tvSheetTitle"
-                        android:layout_width="wrap_content"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:accessibilityHeading="true"
                         android:text="@string/title_nearby_workshops"
+                        android:textAppearance="@style/TextAppearance.Guardian.TitleLarge"
+                        android:textSize="24sp"
                         android:textColor="@color/on_surface"
-                        android:textSize="16sp"
-                        android:textStyle="bold"
+                        tools:targetApi="p"
                     />
 
                     <TextView
-                        android:id="@+id/btnViewAll"
+                        android:id="@+id/tvStraightLine"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_alignParentEnd="true"
-                        android:layout_centerVertical="true"
-                        android:text="@string/action_see_all"
-                        android:textSize="14sp"
-                        android:textColor="@color/accent"
-                        android:textStyle="bold"
+                        android:layout_marginStart="12dp"
+                        android:text="@string/label_straight_line"
+                        android:textColor="@color/on_surface_variant"
+                        android:textSize="13sp"
                     />
 
-                </RelativeLayout>
+                </LinearLayout>
             </LinearLayout>
 
             <!-- Scrolling Content -->
             <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
             >
 
                 <!-- Skeleton Loading -->
@@ -165,23 +176,36 @@
     </com.google.android.material.card.MaterialCardView>
 
     <!-- My Location FAB -->
-    <com.google.android.material.floatingactionbutton.FloatingActionButton
+    <ImageButton
         android:id="@+id/fabMyLocation"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_margin="16dp"
-        android:contentDescription="My Location"
+        android:layout_width="52dp"
+        android:layout_height="52dp"
+        android:layout_marginEnd="12dp"
+        android:background="@drawable/bg_map_button"
+        android:contentDescription="@string/action_my_location"
         android:src="@drawable/ic_my_location"
+        android:translationY="-42dp"
+        android:visibility="gone"
         app:layout_anchor="@id/bottomSheet"
         app:layout_anchorGravity="top|end"
-        android:translationY="-40dp"
-        app:backgroundTint="@color/surface_container_lowest"
-        app:tint="@color/primary"
-        app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Medium"
-        app:borderWidth="0dp"
-        app:elevation="6dp"
-        android:visibility="gone"
+        app:tint="@color/on_surface"
         tools:visibility="visible"
+    />
+
+    <!-- Required by the OpenStreetMap license -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:background="@color/surface"
+        android:paddingHorizontal="6dp"
+        android:paddingVertical="2dp"
+        android:text="@string/osm_attribution"
+        android:textColor="@color/on_surface_variant"
+        android:textSize="12sp"
+        android:translationY="-20dp"
+        app:layout_anchor="@id/bottomSheet"
+        app:layout_anchorGravity="top|start"
     />
 
     <!-- Global Loading Progress -->
@@ -194,3 +218,7 @@
     />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
+
+    <include layout="@layout/view_bottom_nav" />
+
+</LinearLayout>

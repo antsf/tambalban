@@ -2,13 +2,11 @@ package com.tambal_ban.map.viewmodel
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
 import com.tambal_ban.TambalBanApp
-import com.tambal_ban.auth.data.AuthRepository
-import com.tambal_ban.auth.data.Profile
-import com.tambal_ban.auth.data.ProfileRepository
 import com.tambal_ban.core.location.LocationService
 import com.tambal_ban.workshop.data.Workshop
 import com.tambal_ban.workshop.data.WorkshopRepository
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkObject
@@ -37,8 +35,6 @@ class MainViewModelTest {
 
     private val testDispatcher = StandardTestDispatcher()
     private val workshopRepo = mockk<WorkshopRepository>()
-    private val profileRepo = mockk<ProfileRepository>()
-    private val authRepo = mockk<AuthRepository>()
     private val locationService = mockk<LocationService>(relaxed = true)
     private val app = mockk<TambalBanApp>()
     private lateinit var viewModel: MainViewModel
@@ -57,10 +53,6 @@ class MainViewModelTest {
         Dispatchers.setMain(testDispatcher)
         mockkObject(LocationService)
         every { app.workshopRepository } returns workshopRepo
-        every { app.profileRepository } returns profileRepo
-        every { app.authRepository } returns authRepo
-        every { authRepo.isLoggedIn() } returns false
-        every { authRepo.getUserId() } returns null
         every { LocationService.getInstance(app) } returns locationService
         every { locationService.location } returns mockk(relaxed = true)
         viewModel = MainViewModel(app)
@@ -107,17 +99,17 @@ class MainViewModelTest {
     }
 
     @Test
-    fun `fetchNearbyWorkshops sets sheetTitle to default`() = runTest {
+    fun `fetchNearbyWorkshops is not a search result`() = runTest {
         coEvery { workshopRepo.getNearbyWorkshops(any(), any(), any(), any(), any(), any()) } returns emptyList()
 
         viewModel.fetchNearbyWorkshops(-6.2, 106.8)
         advanceUntilIdle()
 
-        assertEquals("Tambal Ban Terdekat", viewModel.sheetTitle.value)
+        assertFalse(viewModel.isSearchResult)
     }
 
     @Test
-    fun `searchWorkshops success updates workshops and sheetTitle`() = runTest {
+    fun `searchWorkshops success updates workshops as a search result`() = runTest {
         val workshops = listOf(mockWorkshop())
         coEvery { workshopRepo.searchWorkshops(any(), any(), any(), any()) } returns workshops
 
@@ -125,40 +117,31 @@ class MainViewModelTest {
         advanceUntilIdle()
 
         assertEquals(workshops, viewModel.workshops.value)
-        assertEquals("Hasil Pencarian", viewModel.sheetTitle.value)
+        assertTrue(viewModel.isSearchResult)
         assertFalse(viewModel.isLoading.value!!)
     }
 
     @Test
-    fun `fetchUserProfile not logged in sets userProfile null`() = runTest {
-        every { authRepo.isLoggedIn() } returns false
-
-        viewModel.fetchUserProfile()
+    fun `empty search result is not replaced by nearby workshops`() = runTest {
+        coEvery { workshopRepo.searchWorkshops(any(), any(), any(), any()) } returns emptyList()
+        viewModel.searchWorkshops("tidak ada")
         advanceUntilIdle()
 
-        assertNull(viewModel.userProfile.value)
+        viewModel.onLocationUpdated(mockk(relaxed = true))
+        advanceUntilIdle()
+
+        coVerify(exactly = 0) { workshopRepo.getNearbyWorkshops(any(), any(), any(), any(), any(), any()) }
+        assertTrue(viewModel.isSearchResult)
     }
 
     @Test
-    fun `fetchUserProfile logged in success updates userProfile`() = runTest {
-        val profile = Profile(id = "u1", fullName = "Budi", email = "budi@example.com")
-        every { authRepo.isLoggedIn() } returns true
-        coEvery { profileRepo.getProfile() } returns Result.success(profile)
-
-        viewModel.fetchUserProfile()
+    fun `retry clears the previous error`() = runTest {
+        coEvery { workshopRepo.getNearbyWorkshops(any(), any(), any(), any(), any(), any()) } throws Exception("x") andThen listOf(mockWorkshop())
+        viewModel.fetchNearbyWorkshops(-6.2, 106.8)
+        advanceUntilIdle()
+        viewModel.fetchNearbyWorkshops(-6.2, 106.8)
         advanceUntilIdle()
 
-        assertEquals(profile, viewModel.userProfile.value)
-    }
-
-    @Test
-    fun `fetchUserProfile no userId returns null profile`() = runTest {
-        every { authRepo.isLoggedIn() } returns true
-        every { authRepo.getUserId() } returns null
-
-        viewModel.fetchUserProfile()
-        advanceUntilIdle()
-
-        assertNull(viewModel.userProfile.value)
+        assertNull(viewModel.error.value)
     }
 }

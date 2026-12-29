@@ -1,19 +1,29 @@
 package com.tambal_ban.map.ui
 
+import android.graphics.Color
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
-import coil.load
-import coil.transform.RoundedCornersTransformation
 import com.tambal_ban.workshop.data.Workshop
+import com.tambal_ban.R
 import com.tambal_ban.databinding.ItemWorkshopNearbyBinding
 import com.tambal_ban.core.utils.GeoUtils
-import com.tambal_ban.R
 
-class NearbyWorkshopAdapter(private val onItemClick: (Workshop) -> Unit) :
-    ListAdapter<Workshop, NearbyWorkshopAdapter.ViewHolder>(WorkshopDiffCallback()) {
+class NearbyWorkshopAdapter(
+    private val onSelect: (Workshop) -> Unit,
+    private val onRoute: (Workshop) -> Unit,
+    private val onDetail: (Workshop) -> Unit
+) : ListAdapter<Workshop, NearbyWorkshopAdapter.ViewHolder>(WorkshopDiffCallback()) {
+
+    var selectedId: String? = null
+        set(value) {
+            val changed = listOf(field, value)
+            field = value
+            currentList.forEachIndexed { index, workshop -> if (workshop.id in changed) notifyItemChanged(index) }
+        }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         val binding = ItemWorkshopNearbyBinding.inflate(
@@ -29,30 +39,24 @@ class NearbyWorkshopAdapter(private val onItemClick: (Workshop) -> Unit) :
     inner class ViewHolder(private val binding: ItemWorkshopNearbyBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
-        init {
-            binding.root.setOnClickListener {
-                @Suppress("DEPRECATION") val position = adapterPosition
-                if (position != RecyclerView.NO_POSITION) {
-                    onItemClick(getItem(position))
-                }
-            }
-        }
-
         fun bind(workshop: Workshop) {
+            val selected = workshop.id == selectedId
+            val distance = workshop.distance?.let { GeoUtils.formatDistance(it) }
             binding.apply {
-                tvName.text = workshop.name
-                tvAddress.text = workshop.address ?: workshop.city ?: "-"
-                tvDistance.text = workshop.distance?.let { GeoUtils.formatDistance(it) } ?: "?? km"
-                tvRating.text = String.format("%.1f", workshop.rating)
-                tvRatingCount.text = "(${workshop.totalReviews})"
-                tvStatus.text = "Buka"
+                root.isSelected = selected
+                root.setBackgroundColor(if (selected) root.context.getColor(R.color.row_selected) else Color.TRANSPARENT)
+                root.setOnClickListener { onSelect(workshop) }
 
-                ivWorkshop.load(workshop.imageUrl) {
-                    crossfade(true)
-                    placeholder(R.drawable.bg_ambient_shadow)
-                    error(R.drawable.bg_ambient_shadow)
-                    transformations(RoundedCornersTransformation(16f))
-                }
+                tvName.text = workshop.name
+                distancePlate.visibility = if (distance == null) View.GONE else View.VISIBLE
+                tvDistance.text = distance?.substringBefore(' ')
+                tvDistanceUnit.text = distance?.substringAfter(' ')
+
+                btnRoute.visibility = if (selected) View.GONE else View.VISIBLE
+                selectedActions.visibility = if (selected) View.VISIBLE else View.GONE
+                btnRoute.setOnClickListener { onRoute(workshop) }
+                btnRouteSelected.setOnClickListener { onRoute(workshop) }
+                btnDetail.setOnClickListener { onDetail(workshop) }
             }
         }
     }

@@ -39,7 +39,8 @@ class ProfileActivity : com.tambal_ban.core.ui.BaseActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityProfileBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        applySafeArea(binding.root)
+        applySafeArea(binding.root, bottom = false)
+        setupBottomNav(R.id.nav_profile)
 
         setupObservers()
         setupListeners()
@@ -87,7 +88,7 @@ class ProfileActivity : com.tambal_ban.core.ui.BaseActivity() {
 
         viewModel.isLoggedOut.observe(this) { isLoggedOut ->
             if (isLoggedOut) {
-                val intent = Intent(this, LoginActivity::class.java)
+                val intent = Intent(this, com.tambal_ban.map.ui.MainActivity::class.java)
                 intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                 startActivity(intent)
                 finish()
@@ -124,10 +125,6 @@ class ProfileActivity : com.tambal_ban.core.ui.BaseActivity() {
     }
 
     private fun setupListeners() {
-        binding.toolbar.setNavigationOnClickListener {
-            finish()
-        }
-
         binding.btnEditProfile.setOnClickListener {
             val intent = Intent(this, EditProfileActivity::class.java)
             startActivity(intent)

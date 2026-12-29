@@ -1,141 +1,107 @@
-<?xml version="1.0" encoding="utf-8" ?>
-<com.google.android.material.card.MaterialCardView
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginHorizontal="4dp"
-    android:layout_marginVertical="6dp"
-    app:cardBackgroundColor="@color/surface_container_lowest"
-    app:cardCornerRadius="@dimen/radius_md"
-    app:cardElevation="0dp"
-    app:strokeColor="@color/divider"
-    app:strokeWidth="1dp"
->
+    android:foreground="?attr/selectableItemBackground"
+    android:orientation="vertical">
 
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/divider" />
+
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="12dp"
-    >
-
-        <com.google.android.material.imageview.ShapeableImageView
-            android:id="@+id/ivWorkshop"
-            android:layout_width="80dp"
-            android:layout_height="80dp"
-            android:scaleType="centerCrop"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Medium"
-            tools:src="@tools:sample/backgrounds/scenic"
-        />
-
-        <TextView
-            android:id="@+id/tvName"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:textAppearance="@style/TextAppearance.Guardian.TitleMedium"
-            android:textColor="@color/on_surface"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toEndOf="@id/ivWorkshop"
-            app:layout_constraintTop_toTopOf="@id/ivWorkshop"
-            tools:text="Workshop Name"
-        />
-
-        <TextView
-            android:id="@+id/tvAddress"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:ellipsize="end"
-            android:maxLines="2"
-            android:textAppearance="@style/TextAppearance.Guardian.BodySmall"
-            android:textColor="@color/on_surface_variant"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="@id/tvName"
-            app:layout_constraintTop_toBottomOf="@id/tvName"
-            tools:text="123 Street Name, City"
-        />
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="20dp"
+        android:paddingVertical="12dp">
 
         <LinearLayout
+            android:id="@+id/distancePlate"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            app:layout_constraintStart_toStartOf="@id/tvName"
-            app:layout_constraintTop_toBottomOf="@id/tvAddress"
-        >
-
-            <ImageView
-                android:layout_width="16dp"
-                android:layout_height="16dp"
-                android:src="@drawable/ic_star"
-                app:tint="@color/rating_star"
-            />
-
-            <TextView
-                android:id="@+id/tvRating"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:textAppearance="@style/TextAppearance.Guardian.LabelMedium"
-                android:textColor="@color/on_surface"
-                tools:text="4.5"
-            />
-
-            <TextView
-                android:id="@+id/tvRatingCount"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:textAppearance="@style/TextAppearance.Guardian.LabelSmall"
-                android:textColor="@color/on_surface_variant"
-                tools:text="(120)"
-            />
-
-            <View
-                android:layout_width="4dp"
-                android:layout_height="4dp"
-                android:layout_marginHorizontal="8dp"
-                android:background="@drawable/bg_marker_label"
-                android:backgroundTint="@color/on_surface_variant"
-            />
-
-            <TextView
-                android:id="@+id/tvStatus"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/status_open"
-                android:textAppearance="@style/TextAppearance.Guardian.LabelMedium"
-                android:textColor="@color/success"
-            />
-
-          <View
-                android:layout_width="4dp"
-                android:layout_height="4dp"
-                android:layout_marginHorizontal="8dp"
-                android:background="@drawable/bg_marker_label"
-                android:backgroundTint="@color/on_surface_variant"
-            />
+            android:layout_marginEnd="14dp"
+            android:background="@drawable/bg_distance_plate"
+            android:gravity="center_horizontal"
+            android:minWidth="56dp"
+            android:orientation="vertical"
+            android:paddingHorizontal="6dp"
+            android:paddingTop="16dp"
+            android:paddingBottom="4dp">
 
             <TextView
                 android:id="@+id/tvDistance"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textAppearance="@style/TextAppearance.Guardian.LabelMedium"
-                android:textColor="@color/on_surface"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="@id/tvStatus"
-                tools:text="1.2 km"
-            />
+                android:fontFamily="@font/passion_one"
+                android:includeFontPadding="false"
+                android:textColor="@color/ink"
+                android:textSize="22sp"
+                tools:text="89" />
+
+            <TextView
+                android:id="@+id/tvDistanceUnit"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/passion_one"
+                android:includeFontPadding="false"
+                android:textColor="@color/ink"
+                android:textSize="13sp"
+                tools:text="m" />
         </LinearLayout>
 
-    </androidx.constraintlayout.widget.ConstraintLayout>
+        <TextView
+            android:id="@+id/tvName"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textAppearance="@style/TextAppearance.Guardian.TitleMedium"
+            android:textColor="@color/on_surface"
+            android:textSize="23sp"
+            tools:text="JK Wheel" />
 
-</com.google.android.material.card.MaterialCardView>
+        <com.tambal_ban.core.ui.TambalButton
+            android:id="@+id/btnRoute"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="14dp"
+            app:btnText="@string/action_route"
+            app:btnVariant="outlined" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/selectedActions"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingHorizontal="20dp"
+        android:paddingBottom="12dp"
+        android:visibility="gone"
+        tools:visibility="visible">
+
+        <com.tambal_ban.core.ui.TambalButton
+            android:id="@+id/btnRouteSelected"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            app:btnIcon="@drawable/ic_route"
+            app:btnText="@string/action_route"
+            app:btnVariant="primary" />
+
+        <com.tambal_ban.core.ui.TambalButton
+            android:id="@+id/btnDetail"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            app:btnText="@string/action_detail"
+            app:btnVariant="outlined" />
+    </LinearLayout>
+
+</LinearLayout>

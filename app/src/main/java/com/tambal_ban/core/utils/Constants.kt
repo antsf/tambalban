@@ -12,7 +12,7 @@ object Constants {
     // Default map settings
     val DEFAULT_LATITUDE = -6.2088 // Jakarta
     val DEFAULT_LONGITUDE = 106.8456
-    val DEFAULT_ZOOM = 14.0
+    val DEFAULT_ZOOM = 16.0
 
     // Search radius options (in km)
     const val RADIUS_1KM = 1

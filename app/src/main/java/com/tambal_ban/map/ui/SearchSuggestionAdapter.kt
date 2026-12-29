@@ -36,7 +36,7 @@ class SearchSuggestionAdapter(
         RecyclerView.ViewHolder(binding.root) {
         fun bind(workshop: Workshop) {
             binding.tvSuggestionName.text = workshop.name
-            binding.tvSuggestionAddress.text = workshop.address ?: "No address"
+            binding.tvSuggestionAddress.text = workshop.address ?: workshop.city.orEmpty()
             binding.root.setOnClickListener { onSuggestionClick(workshop) }
         }
     }
