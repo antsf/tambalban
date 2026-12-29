@@ -41,12 +41,12 @@ gradle.taskGraph.whenReady {
 
 android {
     namespace = "com.tambal_ban"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.tambal_ban"
         minSdk = 24
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 10
         versionName = "1.1.0"
 

@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ### Changed
 - New look, shared with the website: ink, white and signal yellow, Passion One headings, 12 dp corners, tyre logo as
   app icon, splash and map marker. The dark theme follows
+- `compileSdk` and `targetSdk` raised to 36 (Android 16), required by Google Play for updates
 - **Backend moved from Supabase to the tambalban-web bearer API** (`/api/v2`, Cloudflare D1).
   Sessions are opaque bearer tokens with no refresh flow, and the server decides the user id.
   Workshop and avatar photos upload as multipart.
