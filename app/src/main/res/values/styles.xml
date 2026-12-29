@@ -20,6 +20,14 @@
         <item name="endIconTint">@color/on_surface_variant</item>
     </style>
 
+    <style name="BottomNav.Indicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">@color/signal</item>
+    </style>
+
+    <style name="TextAppearance.Guardian.NavLabel" parent="TextAppearance.Guardian.LabelMedium">
+        <item name="android:textStyle">bold</item>
+    </style>
+
     <style name="Home.SearchCard" parent="Widget.Material3.CardView.Elevated">
         <item name="cardCornerRadius">@dimen/radius_md</item>
         <item name="cardElevation">4dp</item>
@@ -30,7 +38,7 @@
 
     <style name="Home.BottomSheet" parent="">
         <item name="shapeAppearanceOverlay">@style/ShapeAppearance.Home.BottomSheet</item>
-        <item name="backgroundTint">@color/surface_container_lowest</item>
+        <item name="cardBackgroundColor">@color/surface</item>
     </style>
 
     <style name="ShapeAppearance.Home.BottomSheet" parent="">

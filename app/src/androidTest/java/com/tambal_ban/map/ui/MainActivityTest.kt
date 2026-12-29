@@ -1,6 +1,7 @@
 package com.tambal_ban.map.ui
 
 import androidx.test.espresso.Espresso.onView
+import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withId
@@ -46,5 +47,13 @@ class MainActivityTest {
     @Test
     fun nearbyWorkshopsRecyclerView_visible() {
         onView(withId(R.id.rvWorkshopsNearby)).check(matches(isDisplayed()))
+    }
+
+    @Test
+    fun bottomNav_opensListAndReturnsToMap() {
+        onView(withId(R.id.nav_list)).perform(click())
+        onView(withId(R.id.appBarLayout)).check(matches(isDisplayed()))
+        onView(withId(R.id.nav_map)).perform(click())
+        onView(withId(R.id.mapView)).check(matches(isDisplayed()))
     }
 }

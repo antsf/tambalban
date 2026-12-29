@@ -13,9 +13,7 @@ import com.tambal_ban.workshop.data.Workshop
 import com.tambal_ban.workshop.data.WorkshopRepository
 import com.tambal_ban.core.location.LocationService
 import com.tambal_ban.core.utils.Constants
-import com.tambal_ban.auth.data.Profile
-import com.tambal_ban.auth.data.ProfileRepository
-import com.tambal_ban.auth.data.AuthRepository
+import com.tambal_ban.core.utils.GeoUtils
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.debounce
@@ -30,11 +28,6 @@ import kotlinx.coroutines.launch
 class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val repository: WorkshopRepository = (application as TambalBanApp).workshopRepository
     private val locationService: LocationService = LocationService.getInstance(application)
-    private val profileRepository: ProfileRepository = (application as TambalBanApp).profileRepository
-    private val authRepository: AuthRepository = (application as TambalBanApp).authRepository
-
-    private val _userProfile = MutableLiveData<Profile?>()
-    val userProfile: LiveData<Profile?> = _userProfile
 
     private val _workshops = MutableLiveData<List<Workshop>>()
     val workshops: LiveData<List<Workshop>> = _workshops
@@ -54,8 +47,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _searchSuggestions = MutableLiveData<List<Workshop>>()
     val searchSuggestions: LiveData<List<Workshop>> = _searchSuggestions
 
-    private val _sheetTitle = MutableLiveData<String>("Tambal Ban Terdekat")
-    val sheetTitle: LiveData<String> = _sheetTitle
+    /** True while [workshops] holds search results instead of what is nearby. */
+    var isSearchResult = false
+        private set
 
     private val _searchFlow = MutableStateFlow("")
 
@@ -69,25 +63,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 .collect { query ->
                     updateSearchSuggestions(query)
                 }
-        }
-        fetchUserProfile()
-    }
-
-    fun fetchUserProfile() {
-        if (!authRepository.isLoggedIn()) {
-            _userProfile.value = null
-            return
-        }
-        
-        viewModelScope.launch {
-            try {
-                val result = profileRepository.getProfile()
-                if (result.isSuccess) {
-                    _userProfile.value = result.getOrNull()
-                }
-            } catch (e: Exception) {
-                // Silently fail for profile in main screen
-            }
         }
     }
 
@@ -116,7 +91,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun onLocationUpdated(location: Location?) {
         _userLocation.value = location
         // Fetch workshops when location is updated if the workshop list is empty
-        if (_workshops.value.isNullOrEmpty()) {
+        if (!isSearchResult && _workshops.value.isNullOrEmpty()) {
             location?.let {
                 fetchNearbyWorkshops(it.latitude, it.longitude)
             }
@@ -124,9 +99,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun fetchNearbyWorkshops(lat: Double, lon: Double, radiusKm: Int = Constants.RADIUS_3KM) {
-        _sheetTitle.value = "Tambal Ban Terdekat"
+        isSearchResult = false
         viewModelScope.launch {
             _isLoading.value = true
+            _error.value = null
             try {
                 val list = repository.getNearbyWorkshops(
                     lat, 
@@ -154,17 +130,29 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun searchWorkshops(query: String) {
         _searchQuery.value = query
-        _sheetTitle.value = "Hasil Pencarian"
+        isSearchResult = true
         viewModelScope.launch {
             _isLoading.value = true
+            _error.value = null
             try {
-                val list = repository.searchWorkshops(query, getApplication())
-                _workshops.value = list
+                _workshops.value = repository.searchWorkshops(query, getApplication()).onEach(::addDistance)
             } catch (e: Exception) {
                 _error.value = e.message
             } finally {
                 _isLoading.value = false
             }
         }
+    }
+
+    /** Shows one workshop picked from the suggestions. */
+    fun showWorkshop(workshop: Workshop) {
+        isSearchResult = true
+        _error.value = null
+        _workshops.value = listOf(workshop.also(::addDistance))
+    }
+
+    private fun addDistance(workshop: Workshop) {
+        val from = _userLocation.value ?: return
+        workshop.distance = GeoUtils.calculateDistance(from.latitude, from.longitude, workshop.lat, workshop.lon)
     }
 }

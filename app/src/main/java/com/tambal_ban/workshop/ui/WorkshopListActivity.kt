@@ -30,11 +30,11 @@ class WorkshopListActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityWorkshopListBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        applySafeArea(binding.root)
+        applySafeArea(binding.root, bottom = false)
+        setupBottomNav(com.tambal_ban.R.id.nav_list)
 
         adMobManager = (application as com.tambal_ban.TambalBanApp).adMobManager
 
-        setupToolbar()
         setupSearch()
         setupRecyclerView()
         setupObservers()
@@ -44,10 +44,6 @@ class WorkshopListActivity : BaseActivity() {
 
         // Load banner ad
         adMobManager.loadBannerAd(binding.adContainer)
-    }
-
-    private fun setupToolbar() {
-        binding.toolbar.setNavigationOnClickListener { finish() }
     }
 
     private fun setupSearch() {

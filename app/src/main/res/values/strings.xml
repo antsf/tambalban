@@ -140,8 +140,32 @@
     <string name="error_camera_required">Izin kamera diperlukan</string>
 
     <!-- Main Map Screen -->
-    <string name="title_nearby_workshops">Tambal Ban Terdekat</string>
-    <string name="action_see_all">Lihat Semua</string>
+    <string name="title_nearby_workshops">Bengkel di dekatmu</string>
+    <plurals name="nearby_count">
+        <item quantity="other">%d bengkel di dekatmu</item>
+    </plurals>
+    <string name="title_search_results">Hasil pencarian</string>
+    <plurals name="search_count">
+        <item quantity="other">%d hasil pencarian</item>
+    </plurals>
+    <string name="label_straight_line">Garis lurus</string>
+    <string name="osm_attribution" translatable="false">© OpenStreetMap</string>
+    <string name="action_route">Rute</string>
+    <string name="action_detail">Detail</string>
+    <string name="action_my_location">Kembali ke posisi saya</string>
+    <string name="nav_map">Peta</string>
+    <string name="nav_list">Daftar</string>
+    <string name="search_hint">Nama, alamat, atau kota</string>
+    <string name="search_hint_example">Cari %1$s</string>
+    <string name="search_clear">Hapus teks</string>
+    <string-array name="search_examples">
+        <item>Tambal Ban Patanjung</item>
+        <item>Jalan Radio Dalam</item>
+        <item>Surabaya</item>
+        <item>JK Wheel</item>
+        <item>Tanjung Duren Raya</item>
+        <item>Bandung</item>
+    </string-array>
     <string
         name="error_location_needed"
     >Izin lokasi diperlukan untuk mencari tambal ban terdekat</string>

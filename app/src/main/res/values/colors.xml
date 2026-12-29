@@ -26,6 +26,11 @@
     <color name="surface_container_lowest">#FFFFFF</color>
     <color name="field_bg">#FFFFFF</color>
     <color name="marker_label_bg">#FFFFFF</color>
+    <color name="marker_ring">#FFFFFF</color>
+    <color name="user_location">#2563EB</color>
+    <color name="nav_bg">#FFFFFF</color>
+    <color name="nav_line">#17181A</color>
+    <color name="row_selected">#FFF9DF</color>
     <color name="glass_overlay">#D9FFFFFF</color>
 
     <!-- Text -->
