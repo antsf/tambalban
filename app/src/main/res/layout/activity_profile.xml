@@ -294,6 +294,15 @@
                     app:tint="@color/outline_variant_ghost" />
             </LinearLayout>
 
+            <TextView
+                android:id="@+id/tvAppVersion"
+                style="@style/TextAppearance.Guardian.BodySmall"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                tools:text="Tambal Ban Online versi 1.1.0 (10)" />
+
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
