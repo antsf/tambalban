@@ -173,6 +173,8 @@
 
     <!-- Toolbar / Screen Titles -->
     <string name="title_profile">Profil</string>
+    <!-- App name, version name, version code -->
+    <string name="app_version">%1$s versi %2$s (%3$d)</string>
 
     <!-- Form Hints -->
     <string name="hint_full_name">Masukkan nama lengkap</string>

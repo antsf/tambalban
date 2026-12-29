@@ -18,6 +18,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import coil.load
+import com.tambal_ban.BuildConfig
 import com.tambal_ban.R
 import com.tambal_ban.TambalBanApp
 import com.tambal_ban.core.utils.AnalyticsHelper
@@ -44,6 +45,8 @@ class ProfileActivity : com.tambal_ban.core.ui.BaseActivity() {
         setupListeners()
 
         updateThemeToggleUi()
+        binding.tvAppVersion.text =
+            getString(R.string.app_version, getString(R.string.app_name), BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE)
 
         // Pre-fill email from local storage immediately
         viewModel.userEmail?.let {

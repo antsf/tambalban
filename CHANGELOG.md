@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- App version at the end of the Profil screen
 - *Usulkan perubahan* on a workshop's page: update its data, move a wrong pin, or report it closed or
   duplicate. *Usulan saya* on Profil shows what became of each. Needs the matching `/api/v2` routes of
   tambalban-web to be live.
