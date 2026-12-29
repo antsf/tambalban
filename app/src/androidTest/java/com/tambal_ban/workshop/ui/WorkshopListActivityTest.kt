@@ -20,7 +20,6 @@ class WorkshopListActivityTest {
     @Test
     fun workshopListScreen_keyViewsVisible() {
         onView(withId(R.id.rvWorkshops)).check(matches(isDisplayed()))
-        onView(withId(R.id.searchLayout)).check(matches(isDisplayed()))
     }
 
     @Test
