@@ -1,124 +1,64 @@
-<?xml version="1.0" encoding="utf-8" ?>
-<androidx.constraintlayout.widget.ConstraintLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fitsSystemWindows="true"
     android:background="@color/surface"
->
+    android:orientation="vertical"
+    tools:context=".auth.ui.EditProfileActivity">
 
-
-    <com.google.android.material.appbar.AppBarLayout
-        android:id="@+id/appBarLayout"
+    <include
+        android:id="@+id/header"
+        layout="@layout/view_form_header"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-    >
-
-        <com.google.android.material.appbar.MaterialToolbar
-            android:id="@+id/toolbar"
-            android:layout_width="match_parent"
-            android:layout_height="?attr/actionBarSize"
-            android:background="@color/surface"
-            app:navigationIcon="@drawable/ic_arrow_back"
-            app:navigationIconTint="@color/on_surface"
-            app:title="@string/action_edit_profile"
-            app:titleCentered="true"
-            app:titleTextColor="@color/on_surface"
-            app:titleTextAppearance="@style/TextAppearance.Guardian.TitleMedium"
-        />
-
-    </com.google.android.material.appbar.AppBarLayout>
+        android:layout_height="wrap_content" />
 
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        app:layout_behavior="@string/appbar_scrolling_view_behavior"
-        app:layout_constraintTop_toBottomOf="@id/appBarLayout"
-        app:layout_constraintBottom_toTopOf="@id/btnSave"
-    >
+        android:layout_weight="1">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="24dp"
-        >
-
+            android:paddingHorizontal="20dp"
+            android:paddingVertical="12dp">
 
             <com.tambal_ban.core.ui.AvatarView
                 android:id="@+id/avatarView"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
-                android:layout_marginTop="32dp"
                 app:avatarSize="80dp"
-                app:showEditButton="true"
-            />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="32dp"
-                android:text="@string/name_label"
-                android:textColor="@color/on_surface_variant"
-                android:textSize="12sp"
-                android:textStyle="bold"
-            />
+                app:showEditButton="true" />
 
             <com.tambal_ban.core.ui.TambalTextField
                 android:id="@+id/etFullName"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                app:fieldHint="@string/hint_full_name"
-                app:fieldIcon="@drawable/ic_person"
-            />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:text="@string/email_label"
-                android:textColor="@color/on_surface_variant"
-                android:textSize="12sp"
-                android:textStyle="bold"
-            />
+                android:layout_marginTop="16dp"
+                app:fieldHint="@string/hint_your_name"
+                app:fieldLabel="@string/label_your_name" />
 
             <com.tambal_ban.core.ui.TambalTextField
                 android:id="@+id/etEmail"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="16dp"
                 app:fieldHint="@string/hint_email_example"
-                app:fieldIcon="@drawable/ic_mail"
-                app:fieldVariant="email"
-            />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:text="@string/label_phone"
-                android:textColor="@color/on_surface_variant"
-                android:textSize="12sp"
-                android:textStyle="bold"
-            />
+                app:fieldLabel="@string/label_email"
+                app:fieldVariant="email" />
 
             <com.tambal_ban.core.ui.TambalTextField
                 android:id="@+id/etPhone"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="16dp"
                 app:fieldHint="@string/hint_phone_example"
-                app:fieldIcon="@drawable/ic_phone"
-                android:inputType="phone"
-            />
-
+                app:fieldLabel="@string/suggest_phone"
+                app:fieldVariant="phone" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
@@ -126,12 +66,9 @@
         android:id="@+id/btnSave"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_margin="24dp"
+        android:layout_marginHorizontal="20dp"
+        android:layout_marginVertical="10dp"
         app:btnText="@string/action_save"
-        app:btnVariant="primary"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-    />
+        app:btnVariant="primary" />
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+</LinearLayout>

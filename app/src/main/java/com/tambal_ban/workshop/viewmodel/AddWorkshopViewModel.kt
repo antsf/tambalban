@@ -1,185 +1,128 @@
 package com.tambal_ban.workshop.viewmodel
-import com.tambal_ban.workshop.ui.*
-import com.tambal_ban.workshop.viewmodel.*
-import com.tambal_ban.workshop.data.*
 
 import android.app.Application
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.tambal_ban.TambalBanApp
-import com.tambal_ban.workshop.data.WorkshopSubmission
-import com.tambal_ban.auth.data.AuthRepository
+import com.tambal_ban.core.location.Area
+import com.tambal_ban.core.location.areaAt
+import com.tambal_ban.core.utils.GeoUtils
+import com.tambal_ban.workshop.data.Workshop
 import com.tambal_ban.workshop.data.WorkshopRepository
-import com.tambal_ban.core.location.LocationService
+import com.tambal_ban.workshop.data.WorkshopSubmission
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.math.roundToInt
 
-class AddWorkshopViewModel(application: Application) : AndroidViewModel(application) {
+/** Step 1 settles the pin, step 2 the details. [state] outlives the process: the camera app can push this one out. */
+class AddWorkshopViewModel(application: Application, private val state: SavedStateHandle) : AndroidViewModel(application) {
 
-    private val workshopRepository: WorkshopRepository = (application as TambalBanApp).workshopRepository
-    private val authRepository: AuthRepository = (application as TambalBanApp).authRepository
-    private val locationService: LocationService = LocationService(application)
+    private val repository: WorkshopRepository = (application as TambalBanApp).workshopRepository
 
-    private val _formState = MutableLiveData<AddWorkshopFormState>(AddWorkshopFormState())
-    val formState: LiveData<AddWorkshopFormState> = _formState
+    /** Latitude and longitude; null until the map is close enough to point at one building. */
+    var pin: DoubleArray?
+        get() = state["pin"]
+        private set(value) { state["pin"] = value }
+    var photo: Uri?
+        get() = state["photo"]
+        set(value) { state["photo"] = value }
+    var cameraPhoto: Uri?
+        get() = state["cameraPhoto"]
+        set(value) { state["cameraPhoto"] = value }
 
-    private val _submissionResult = MutableLiveData<Result<Unit>>()
-    val submissionResult: LiveData<Result<Unit>> = _submissionResult
+    private val _onForm = state.getLiveData("onForm", false)
+    val onForm: LiveData<Boolean> = _onForm
+
+    /** A listed workshop close to the pin, to ask whether it is the same one. */
+    private val _twin = MutableLiveData<Workshop?>()
+    val twin: LiveData<Workshop?> = _twin
+
+    private val _area = MutableLiveData<Area?>()
+    val area: LiveData<Area?> = _area
 
     private val _isLoading = MutableLiveData<Boolean>()
     val isLoading: LiveData<Boolean> = _isLoading
 
-    private val _isLoggedIn = MutableLiveData<Boolean>()
-    val isLoggedIn: LiveData<Boolean> = _isLoggedIn
+    private val _result = MutableLiveData<Result<Workshop>>()
+    val result: LiveData<Result<Workshop>> = _result
 
-    private val _formErrors = MutableLiveData<Map<String, String>>()
-    val formErrors: LiveData<Map<String, String>> = _formErrors
+    private val notTheSame = mutableSetOf<String>()
+    private var lookup: Job? = null
+    private var describing: Job? = null
 
     init {
-        _isLoggedIn.value = authRepository.isLoggedIn()
+        if (_onForm.value == true) describe()
     }
 
-    fun addWorkshop(
-        name: String,
-        address: String,
-        city: String,
-        lat: Double,
-        lon: Double,
-        phone: String,
-        province: String? = null,
-        openingHours: String? = null,
-        imageUri: Uri? = null
-    ) {
-        viewModelScope.launch {
+    /** [point] is null when the map is too far out, or outside Indonesia. */
+    fun movePin(point: DoubleArray?) {
+        val old = pin
+        // Laying out the map again moves its centre by a hair.
+        if (old != null && point != null && metres(old, point[0], point[1]) < 1) return
+        pin = point
+        _twin.value = null
+        _area.value = null
+        lookup?.cancel()
+        if (point != null) lookup = viewModelScope.launch {
+            delay(400)
+            _twin.value = nearest(point)
+        }
+    }
+
+    /** "Lanjut", or "Bukan, lanjut" when a workshop is being asked about. */
+    fun next() {
+        val point = pin ?: return
+        _twin.value?.let { notTheSame += it.id }
+        lookup?.cancel()
+        lookup = viewModelScope.launch {
             _isLoading.value = true
-            val submission = WorkshopSubmission(
-                name = name,
-                address = address,
-                city = city,
-                lat = lat,
-                lon = lon,
-                phone = phone,
-                province = province?.takeIf { it.isNotBlank() },
-                openingHours = openingHours?.takeIf { it.isNotBlank() }
-            )
-            val result = workshopRepository.addWorkshop(submission, imageUri, getApplication())
-            _submissionResult.value = result.map { Unit }
-            _isLoading.value = false
-        }
-    }
-
-    fun checkAuth() {
-        _isLoggedIn.value = authRepository.isLoggedIn()
-    }
-
-    fun updateFormField(field: String, value: Any) {
-        val current = _formState.value ?: AddWorkshopFormState()
-        val updated = when (field) {
-            "name" -> current.copy(name = value as String)
-            "address" -> current.copy(address = value as String)
-            "city" -> current.copy(city = value as String)
-            "phone" -> current.copy(phone = value as String)
-            "province" -> current.copy(province = value as String)
-            "openingHours" -> current.copy(openingHours = value as String)
-            "lat" -> current.copy(lat = (value as String).toDoubleOrNull() ?: current.lat)
-            "lon" -> current.copy(lon = (value as String).toDoubleOrNull() ?: current.lon)
-            "selectedImageUri" -> current.copy(selectedImageUri = value as? Uri)
-            else -> current
-        }
-        _formState.value = updated
-    }
-
-    fun fetchCurrentLocation() {
-        val current = _formState.value ?: AddWorkshopFormState()
-        _formState.value = current.copy(isLoadingLocation = true, locationError = null)
-
-        viewModelScope.launch {
             try {
-                val location = locationService.getLastKnownLocation()
-                if (location != null) {
-                    _formState.value = _formState.value?.copy(
-                        lat = location.latitude,
-                        lon = location.longitude,
-                        isLoadingLocation = false
-                    )
-                } else {
-                    _formState.value = _formState.value?.copy(
-                        isLoadingLocation = false,
-                        locationError = "Lokasi tidak tersedia"
-                    )
+                val near = nearest(point)
+                _twin.value = near
+                if (near == null) {
+                    _onForm.value = true
+                    describe()
                 }
-            } catch (e: Exception) {
-                _formState.value = _formState.value?.copy(
-                    isLoadingLocation = false,
-                    locationError = e.message ?: "Lokasi tidak tersedia"
-                )
-            }
-        }
-    }
-
-    fun validateForm(form: AddWorkshopFormState): Boolean {
-        val errors = mutableMapOf<String, String>()
-
-        if (form.name.isBlank()) {
-            errors["name"] = "Nama wajib diisi"
-        }
-        if (form.address.isBlank()) {
-            errors["address"] = "Alamat wajib diisi"
-        }
-        if (form.city.isBlank()) {
-            errors["city"] = "Kota wajib diisi"
-        }
-        if (form.phone.isBlank()) {
-            errors["phone"] = "Nomor telepon wajib diisi"
-        } else if (!isValidPhoneNumber(form.phone)) {
-            errors["phone"] = "Format nomor telepon tidak valid"
-        }
-        if (form.lat < -90 || form.lat > 90) {
-            errors["lat"] = "Latitude harus antara -90 hingga 90"
-        }
-        if (form.lon < -180 || form.lon > 180) {
-            errors["lon"] = "Longitude harus antara -180 hingga 180"
-        }
-
-        _formErrors.value = errors
-        return errors.isEmpty()
-    }
-
-    private fun isValidPhoneNumber(phone: String): Boolean {
-        return phone.matches(Regex("^[0-9+\\-()\\s]+$")) && phone.length >= 10
-    }
-
-    fun submitWorkshop(form: AddWorkshopFormState) {
-        if (!validateForm(form)) {
-            _submissionResult.value = Result.failure(Exception("Mohon isi semua field yang diperlukan dengan benar"))
-            return
-        }
-
-        if (!authRepository.isLoggedIn()) return
-        _isLoading.value = true
-
-        viewModelScope.launch {
-            try {
-                val submission = WorkshopSubmission(
-                    name = form.name,
-                    address = form.address,
-                    city = form.city,
-                    lat = form.lat,
-                    lon = form.lon,
-                    phone = form.phone,
-                    province = form.province.takeIf { it.isNotBlank() },
-                    openingHours = form.openingHours.takeIf { it.isNotBlank() }
-                )
-                workshopRepository.addWorkshop(submission, form.selectedImageUri, getApplication())
-                _submissionResult.value = Result.success(Unit)
-                _formState.value = AddWorkshopFormState()  // Reset form
-            } catch (e: Exception) {
-                _submissionResult.value = Result.failure(e)
             } finally {
                 _isLoading.value = false
             }
         }
     }
+
+    fun backToPin() {
+        _onForm.value = false
+    }
+
+    fun submit(submission: WorkshopSubmission) {
+        if (_isLoading.value == true) return
+        _isLoading.value = true
+        viewModelScope.launch {
+            withTimeoutOrNull(3000) { describing?.join() }
+            val area = _area.value
+            _result.value = repository.addWorkshop(submission.copy(city = area?.city, province = area?.province), photo, getApplication())
+            _isLoading.value = false
+        }
+    }
+
+    // Before anything is sent, only the rough place (about 100 m) leaves the phone.
+    private fun roughly(value: Double) = (value * 1000).roundToInt() / 1000.0
+
+    private fun describe() {
+        val point = pin ?: return
+        describing = viewModelScope.launch { _area.value = areaAt(getApplication(), roughly(point[0]), roughly(point[1])) }
+    }
+
+    private suspend fun nearest(point: DoubleArray): Workshop? =
+        repository.getNearbyWorkshops(roughly(point[0]), roughly(point[1]), 200, getApplication())
+            .onEach { it.distance = metres(point, it.lat, it.lon) / 1000 }
+            .filter { it.distance!! <= 0.1 && it.id !in notTheSame }
+            .minByOrNull { it.distance!! }
+
+    private fun metres(point: DoubleArray, lat: Double, lon: Double) = GeoUtils.calculateDistance(point[0], point[1], lat, lon) * 1000
 }

@@ -3,6 +3,7 @@ package com.tambal_ban.auth.data
 import com.tambal_ban.core.network.TambalBanApiService
 import com.tambal_ban.core.network.UploadResponse
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.runBlocking
 import okhttp3.MediaType.Companion.toMediaType
@@ -53,14 +54,27 @@ class ProfileRepositoryTest {
     }
 
     @Test
-    fun `updateProfile success returns the updated profile`() = runBlocking {
-        val updated = Profile(id = "u1", fullName = "Updated", email = "test@example.com")
-        coEvery { service.updateProfile(any()) } returns Response.success(updated)
+    fun `updateProfile keeps what is not being changed`() = runBlocking {
+        val now = Profile(id = "u1", username = "tes", fullName = "Old", phone = "0812", avatarUrl = "https://x/a.webp")
+        coEvery { service.getProfile() } returns Response.success(now)
+        coEvery { service.updateProfile(any()) } returns Response.success(now.copy(fullName = "Updated"))
 
         val result = repository.updateProfile(mapOf("full_name" to "Updated"))
 
-        assertTrue(result.isSuccess)
         assertEquals("Updated", result.getOrNull()?.fullName)
+        coVerify {
+            service.updateProfile(
+                mapOf("username" to "tes", "full_name" to "Updated", "phone" to "0812", "avatar_url" to "https://x/a.webp")
+            )
+        }
+    }
+
+    @Test
+    fun `updateProfile sends nothing when the current profile cannot be read`() = runBlocking {
+        coEvery { service.getProfile() } throws java.io.IOException("offline")
+
+        assertTrue(repository.updateProfile(mapOf("full_name" to "Updated")).isFailure)
+        coVerify(exactly = 0) { service.updateProfile(any()) }
     }
 
     @Test

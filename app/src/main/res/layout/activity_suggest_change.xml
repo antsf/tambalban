@@ -5,13 +5,11 @@
     android:layout_height="match_parent"
     android:orientation="vertical">
 
-    <com.google.android.material.appbar.MaterialToolbar
-        android:id="@+id/toolbar"
+    <include
+        android:id="@+id/header"
+        layout="@layout/view_form_header"
         android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
-        app:navigationIcon="@drawable/ic_arrow_back"
-        app:navigationIconTint="@color/on_surface"
-        app:titleTextColor="@color/on_surface" />
+        android:layout_height="wrap_content" />
 
     <ProgressBar
         android:id="@+id/progress"

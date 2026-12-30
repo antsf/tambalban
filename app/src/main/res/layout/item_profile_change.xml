@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/divider" />
+
+    <TextView
+        android:id="@+id/tvName"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:textAppearance="@style/TextAppearance.Guardian.TitleMedium"
+        android:textColor="@color/on_surface"
+        android:textSize="20sp"
+        tools:text="JK Wheel" />
+
+    <!-- Wraps, so large text gets a line of its own -->
+    <com.google.android.material.chip.ChipGroup
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="10dp"
+        app:chipSpacingHorizontal="10dp"
+        app:chipSpacingVertical="4dp">
+
+        <TextView
+            android:id="@+id/tvStatus"
+            style="@style/Widget.Tambal.Tag"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="13sp"
+            tools:text="@string/change_pending" />
+
+        <TextView
+            android:id="@+id/tvKind"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingVertical="4dp"
+            android:textColor="@color/on_surface_variant"
+            android:textSize="13sp"
+            tools:text="@string/suggest_data" />
+    </com.google.android.material.chip.ChipGroup>
+
+</LinearLayout>

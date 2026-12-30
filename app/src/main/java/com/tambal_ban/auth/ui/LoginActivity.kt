@@ -10,6 +10,8 @@ import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import com.tambal_ban.R
+import com.tambal_ban.core.network.ServerError
+import com.tambal_ban.core.network.userMessage
 import com.tambal_ban.core.utils.AnalyticsHelper
 import com.tambal_ban.databinding.ActivityLoginBinding
 
@@ -47,9 +49,7 @@ class LoginActivity : com.tambal_ban.core.ui.BaseActivity() {
             startActivity(intent)
         }
 
-        binding.tvForgot.setOnClickListener {
-            Toast.makeText(this, getString(R.string.info_forgot_password), Toast.LENGTH_SHORT).show()
-        }
+        binding.header.btnBack.setOnClickListener { finish() }
     }
 
     private fun validateInputs(email: String, password: String): Boolean {
@@ -65,9 +65,6 @@ class LoginActivity : com.tambal_ban.core.ui.BaseActivity() {
         if (password.isEmpty()) {
             binding.etPassword.setError(getString(R.string.register_error_password_required))
             isValid = false
-        } else if (password.length < 6) {
-            binding.etPassword.setError(getString(R.string.login_error_password_short))
-            isValid = false
         }
         return isValid
     }
@@ -79,14 +76,10 @@ class LoginActivity : com.tambal_ban.core.ui.BaseActivity() {
                 Toast.makeText(this, getString(R.string.welcome_back), Toast.LENGTH_SHORT).show()
                 finish()
             } else {
-                val error = result.exceptionOrNull()?.message ?: getString(R.string.error_auth_failed)
-                if (error.contains("email", ignoreCase = true)) {
-                    binding.etEmail.setError(error)
-                } else if (error.contains("password", ignoreCase = true)) {
-                    binding.etPassword.setError(error)
-                } else {
-                    Toast.makeText(this, error, Toast.LENGTH_LONG).show()
-                }
+                val error = result.exceptionOrNull()!!
+                val message = error.userMessage(this, R.string.error_auth_failed)
+                if (error is ServerError) binding.etPassword.setError(message)
+                else Toast.makeText(this, message, Toast.LENGTH_LONG).show()
             }
         }
 

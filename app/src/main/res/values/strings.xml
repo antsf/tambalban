@@ -20,18 +20,13 @@
 
     <!-- Add Workshop -->
     <string name="label_city">Kota</string>
-    <string name="label_province">Provinsi (opsional)</string>
-    <string name="hint_opening_hours">Contoh: 08:00-17:00 atau 24/7</string>
     <string name="btn_add_photo">Tambah Foto</string>
     <string name="label_photo_optional">Foto (opsional)</string>
     <string
         name="msg_submission_pending"
     >Terkirim, sedang ditinjau admin</string>
-    <string name="submission_failed">Failed to submit workshop</string>
-    <string name="success_workshop_submitted">Tambal Ban berhasil ditambahkan!</string>
 
     <!-- Location -->
-    <string name="getting_location">Getting your location...</string>
     <string name="label_locating_help">Locating help...</string>
     <string name="location_unavailable">Unable to get your location</string>
 
@@ -56,14 +51,8 @@
     <string name="km">km</string>
 
     <!-- Registration -->
-    <string name="register_title">Daftar Akun</string>
-    <string
-        name="register_subtitle"
-    >Bergabung dengan komunitas Tambal Ban</string>
-    <string name="register_name_hint">John No</string>
-    <string name="register_email_hint">name@example.com</string>
-    <string name="register_password_hint">*************</string>
-    <string name="register_button">Daftar Sekarang</string>
+    <string name="register_title">Buat akun</string>
+    <string name="register_subtitle">Untuk menambah bengkel dan melengkapi data.</string>
     <string
         name="register_success"
     >Pendaftaran berhasil! Selamat bergabung.</string>
@@ -75,52 +64,31 @@
     <string
         name="register_error_password_required"
     >Kata sandi wajib diisi</string>
-    <string name="name_label">Nama Lengkap</string>
-    <string name="email_label">Alamat Email</string>
-    <string name="password_label">Kata Sandi</string>
+    <string name="password_label">Kata sandi</string>
 
     <!-- Spec 018: Add Workshop -->
-    <string name="screen_add_workshop">Tambah Tambal Ban</string>
     <string name="label_name">Nama Tambal Ban</string>
-    <string name="label_address">Alamat Lengkap</string>
-    <string name="label_phone">Nomor Telepon</string>
-    <string name="btn_current_location">Lokasi Saat Ini</string>
     <string name="btn_submit">Kirim</string>
     <string name="btn_cancel">Batal</string>
-    <string name="hint_latitude">Latitude</string>
-    <string name="hint_longitude">Longitude</string>
 
     <!-- Login Screen -->
-    <string name="title_login">Masuk ke Akun Anda</string>
-    <string
-        name="login_subtitle"
-    >Silakan masukkan detail Anda untuk masuk</string>
-    <string
-        name="info_forgot_password"
-    >Fitur lupa kata sandi akan segera hadir</string>
-    <string name="action_forgot_password">Lupa Password?</string>
+    <string name="title_login">Masuk dulu, ya</string>
+    <string name="login_subtitle">Akun dipakai untuk menambah dan melengkapi data. Mencari bengkel tidak perlu akun.</string>
     <string name="action_login">Masuk</string>
-    <string name="label_no_account_prompt">Belum punya akun? </string>
+    <string name="label_no_account_prompt">Belum punya akun?</string>
     <string name="welcome_back">Selamat datang kembali!</string>
-    <string name="error_auth_failed">Autentikasi gagal</string>
-    <string
-        name="login_error_password_short"
-    >Kata sandi minimal 6 karakter</string>
+    <string name="error_auth_failed">Gagal masuk. Coba lagi.</string>
 
     <!-- Register Screen -->
-    <string name="register_error_general">Pendaftaran gagal</string>
+    <string name="register_error_general">Pendaftaran gagal. Coba lagi.</string>
     <string name="action_register">Daftar</string>
-    <string name="label_login_prompt">Masuk di sini</string>
-    <string name="label_have_account_prompt">Sudah punya akun? </string>
+    <string name="label_have_account_prompt">Sudah punya akun?</string>
 
     <!-- Profile Screen -->
-    <string name="section_account_settings">PENGATURAN AKUN</string>
-    <string name="action_edit_profile">Edit Profil</string>
-    <string name="section_display">TAMPILAN</string>
-    <string name="setting_dark_mode">Tema Gelap</string>
-    <string name="section_feedback">UMPAN BALIK</string>
-    <string name="action_rate_app">Beri Rating</string>
-    <string name="action_share_app">Bagikan Aplikasi</string>
+    <string name="action_edit_profile">Edit profil</string>
+    <string name="setting_dark_mode">Tema gelap</string>
+    <string name="action_rate_app">Beri rating</string>
+    <string name="action_share_app">Bagikan aplikasi</string>
     <string name="dialog_logout_title">Keluar</string>
     <string
         name="dialog_logout_message"
@@ -201,8 +169,7 @@
     <string name="app_version">%1$s versi %2$s (%3$d)</string>
 
     <!-- Form Hints -->
-    <string name="hint_full_name">Masukkan nama lengkap</string>
-    <string name="hint_email_example">email@example.com</string>
+    <string name="hint_email_example">nama@contoh.com</string>
     <string name="hint_phone_example">08123456789</string>
 
     <!-- Buttons -->
@@ -300,4 +267,51 @@
     <string name="review_login">Masuk dulu untuk menulis ulasan</string>
     <string name="review_comment">Komentar (opsional)</string>
     <string name="review_rating">Nilai, 1 sampai 5 bintang</string>
+
+    <!-- Tambah bengkel -->
+    <string name="add_step">%1$d dari 2</string>
+    <string name="add_details">Data bengkel</string>
+    <string name="add_where">Bengkelnya di sini?</string>
+    <string name="add_map">Peta untuk memilih titik bengkel</string>
+    <string name="add_my_location">Pakai lokasi saya</string>
+    <string name="add_zoom_in">Perbesar peta sampai pin tepat di bengkel.</string>
+    <string name="add_outside">Pilih titik di wilayah Indonesia.</string>
+    <string name="add_location_denied">Akses lokasi ditolak. Geser peta ke tempat bengkel.</string>
+    <string name="add_location_missing">Lokasi tidak ditemukan. Coba lagi atau geser peta.</string>
+    <string name="add_twin"><![CDATA[<b>%1$s</b> sudah tercatat %2$d m dari pin. Bengkel yang sama?]]></string>
+    <string name="add_same">Ya, sama</string>
+    <string name="add_not_same">Bukan, lanjut</string>
+    <string name="add_next">Lanjut</string>
+    <string name="add_pin_near">Pin di sekitar %1$s</string>
+    <string name="add_pin_at">Pin di %1$.5f, %2$.5f</string>
+    <string name="add_change_pin">Ubah</string>
+    <string name="add_photo">Ambil atau pilih foto</string>
+    <string name="add_photo_change">Ganti foto</string>
+    <string name="add_photo_tip">Foto dari seberang jalan supaya mudah dikenali</string>
+    <string name="add_name">Nama bengkel</string>
+    <string name="add_name_hint">Contoh: Tambal Ban Jaya</string>
+    <string name="add_name_required">Nama minimal 2 huruf</string>
+    <string name="add_address">Alamat (opsional)</string>
+    <string name="add_address_hint">Contoh: Jl. Radio Dalam No. 1</string>
+    <string name="add_phone">Telepon (opsional)</string>
+    <string name="add_phone_invalid">Nomor telepon tidak valid</string>
+    <string name="add_hours">Jam buka (opsional)</string>
+    <string name="add_hours_hint">Contoh: 07.00–21.00 atau 24 jam</string>
+    <string name="add_reviewed">Tampil di peta setelah diperiksa admin.</string>
+    <string name="add_send">Kirim untuk ditinjau</string>
+    <string name="add_sent">Terima kasih. Admin akan memeriksa sebelum tampil di peta.</string>
+    <string name="add_login">Masuk dulu untuk menambah bengkel. Isianmu tetap ada.</string>
+    <string name="error_photo_unreadable">Foto tidak bisa dibaca. Pilih foto lain.</string>
+    <string name="error_no_connection">Tidak ada koneksi. Periksa internet lalu coba lagi.</string>
+
+    <!-- Akun -->
+    <string name="label_email">Email</string>
+    <string name="label_your_name">Nama</string>
+    <string name="hint_your_name">Nama kamu</string>
+    <string name="hint_password">Minimal 8 karakter</string>
+    <string name="my_changes_failed">Usulan belum bisa dimuat.</string>
+    <string name="action_see_all">Lihat semua</string>
+    <string name="action_close">Tutup</string>
+    <string name="state_on">Aktif</string>
+    <string name="state_off">Tidak aktif</string>
 </resources>

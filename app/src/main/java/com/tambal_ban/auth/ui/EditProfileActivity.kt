@@ -13,9 +13,11 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
-import coil.load
+import androidx.lifecycle.lifecycleScope
 import com.tambal_ban.R
+import com.tambal_ban.core.utils.jpegBytes
 import com.tambal_ban.databinding.ActivityEditProfileBinding
+import kotlinx.coroutines.launch
 import androidx.core.content.FileProvider
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import java.io.File
@@ -71,8 +73,8 @@ class EditProfileActivity : com.tambal_ban.core.ui.BaseActivity() {
     private fun setupObservers() {
         viewModel.profile.observe(this) { profile ->
             if (profile != null) {
-                binding.etFullName.setText(profile.fullName ?: "-")
-                binding.etEmail.setText(profile.email ?: "-")
+                binding.etFullName.setText(profile.fullName.orEmpty())
+                binding.etEmail.setText(profile.email.orEmpty())
                 binding.etEmail.isEnabled = false // Email is read-only
                 binding.etPhone.setText(formatPhoneNumber(profile.phone))
                 
@@ -105,9 +107,8 @@ class EditProfileActivity : com.tambal_ban.core.ui.BaseActivity() {
     }
 
     private fun setupListeners() {
-        binding.toolbar.setNavigationOnClickListener {
-            finish()
-        }
+        binding.header.tvHeader.setText(R.string.action_edit_profile)
+        binding.header.btnBack.setOnClickListener { finish() }
 
         binding.btnSave.setOnClickListener {
             validateAndSave()
@@ -170,12 +171,10 @@ class EditProfileActivity : com.tambal_ban.core.ui.BaseActivity() {
     }
 
     private fun onImageSelected(uri: Uri) {
-        // T014: Upload avatar logic
-        val inputStream = contentResolver.openInputStream(uri)
-        val bytes = inputStream?.readBytes()
-        if (bytes != null) {
-            val mimeType = contentResolver.getType(uri) ?: "image/png"
-            viewModel.uploadAvatar(bytes, mimeType)
+        lifecycleScope.launch {
+            val bytes = jpegBytes(this@EditProfileActivity, uri)
+            if (bytes != null) viewModel.uploadAvatar(bytes, "image/jpeg")
+            else Toast.makeText(this@EditProfileActivity, R.string.error_photo_unreadable, Toast.LENGTH_LONG).show()
         }
     }
 
