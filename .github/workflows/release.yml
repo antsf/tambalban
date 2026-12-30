@@ -55,7 +55,23 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Restore signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PROPERTIES: ${{ secrets.KEYSTORE_PROPERTIES }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PROPERTIES" ]; then
+            echo "Set the secrets KEYSTORE_BASE64 and KEYSTORE_PROPERTIES"; exit 1
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > tambal_ban.jks
+          printf '%s\n' "$KEYSTORE_PROPERTIES" > keystore.properties
+
       - name: Build release APK
+        env:
+          TAMBALBAN_API_URL: ${{ secrets.TAMBALBAN_API_URL }}
+          ADMOB_APP_ID: ${{ secrets.ADMOB_APP_ID }}
+          ADMOB_BANNER_AD_UNIT: ${{ secrets.ADMOB_BANNER_AD_UNIT }}
+          ADMOB_NATIVE_AD_UNIT: ${{ secrets.ADMOB_NATIVE_AD_UNIT }}
         run: ./gradlew assembleRelease
 
       - name: Upload release APK artifact

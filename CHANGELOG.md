@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+---
+
+## [2.0.0] — 2026-12-30
+
 ### Added
 - App version at the end of the Profil screen
 - *Usulkan perubahan* on a workshop's page: update its data, move a wrong pin, or report it closed or
@@ -44,6 +48,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Docs (README, SPEC) aligned with the real shared `tambal_ban` schema
 
 ### Security
+- Release builds refuse unencrypted `http://` connections; debug builds still allow them for a local server
 - Removed the `admin_delete_review` RLS policy — any authenticated user could delete any
   review. Review deletion is now admin-only via the service role.
 

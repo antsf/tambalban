@@ -82,28 +82,20 @@ Install directly:
 adb install app/build/outputs/apk/debug/app-debug.apk
 ```
 
-### Release APK
+### Release
 
-Release build minifies + shrinks resources (ProGuard enabled).
-
-```bash
-./gradlew assembleRelease
-```
-
-Output: `app/build/outputs/apk/release/app-release-unsigned.apk`
-
-> Release APK must be signed before distribution. Use Android Studio
-> **Build > Generate Signed Bundle/APK** or configure a keystore in
-> `app/build.gradle.kts` under `signingConfigs`.
-
-### Release AAB (Play Store)
+Both need `tambal_ban.jks` and `keystore.properties` (`storePassword`, `keyAlias`, `keyPassword`) in the project
+root, plus the release settings from [Setup](#setup). Neither file is ever committed.
 
 ```bash
-./gradlew bundleRelease
+./gradlew bundleRelease    # Play Store: app/build/outputs/bundle/release/app-release.aab
+./gradlew assembleRelease  # APK: app/build/outputs/apk/release/app-release.apk
 ```
 
-Output: `app/build/outputs/bundle/release/app-release.aab`. Signing is configured via
-`signingConfigs` in `app/build.gradle.kts`.
+Pushing a tag such as `v2.0.0` builds the signed APK and publishes it as a GitHub release. The tag must match
+`versionName`. It needs these repository secrets: `KEYSTORE_BASE64` (`base64 -i tambal_ban.jks`),
+`KEYSTORE_PROPERTIES` (the text of `keystore.properties`), `TAMBALBAN_API_URL`, `ADMOB_APP_ID`,
+`ADMOB_BANNER_AD_UNIT` and `ADMOB_NATIVE_AD_UNIT`.
 
 ### Clean build
 
