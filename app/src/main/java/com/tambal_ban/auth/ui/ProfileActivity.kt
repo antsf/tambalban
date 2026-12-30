@@ -20,6 +20,7 @@ import com.tambal_ban.BuildConfig
 import com.tambal_ban.R
 import com.tambal_ban.TambalBanApp
 import com.tambal_ban.core.utils.AnalyticsHelper
+import com.tambal_ban.core.utils.IntentUtils
 import com.tambal_ban.core.ui.isNight
 import com.tambal_ban.databinding.ActivityProfileBinding
 import com.tambal_ban.databinding.ItemProfileChangeBinding
@@ -158,6 +159,10 @@ class ProfileActivity : com.tambal_ban.core.ui.BaseActivity() {
         binding.btnRateUs.tvLabel.setText(R.string.action_rate_app)
         binding.btnShareApp.ivIcon.setImageResource(R.drawable.ic_share)
         binding.btnShareApp.tvLabel.setText(R.string.action_share_app)
+        binding.btnPrivacy.ivIcon.setImageResource(R.drawable.ic_shield)
+        binding.btnPrivacy.tvLabel.setText(R.string.action_privacy)
+        binding.btnDeleteAccount.ivIcon.setImageResource(R.drawable.ic_delete)
+        binding.btnDeleteAccount.tvLabel.setText(R.string.action_delete_account)
         binding.btnLogout.ivIcon.setImageResource(R.drawable.ic_logout)
         binding.btnLogout.tvLabel.setText(R.string.dialog_logout_title)
         binding.btnLogout.ivChevron.visibility = View.GONE
@@ -186,6 +191,9 @@ class ProfileActivity : com.tambal_ban.core.ui.BaseActivity() {
             AnalyticsHelper.logShare()
             shareApp()
         }
+
+        binding.btnPrivacy.root.setOnClickListener { IntentUtils.openWeb(this, getString(R.string.url_privacy)) }
+        binding.btnDeleteAccount.root.setOnClickListener { IntentUtils.openWeb(this, getString(R.string.url_delete_account)) }
 
         binding.btnLogout.root.setOnClickListener {
             MaterialAlertDialogBuilder(this)
