@@ -1,17 +1,25 @@
 package com.tambal_ban.workshop.viewmodel
 
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.tambal_ban.TambalBanApp
+import com.tambal_ban.core.location.LocationService
+import com.tambal_ban.core.utils.GeoUtils
 import com.tambal_ban.workshop.data.Workshop
 import com.tambal_ban.workshop.data.WorkshopRepository
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-class WorkshopListViewModel(application: android.app.Application) : androidx.lifecycle.AndroidViewModel(application) {
+/** The server sends every match in one response, so there are no pages: filters and order are applied here. */
+class WorkshopListViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val repository: com.tambal_ban.workshop.data.WorkshopRepository = 
-        (application as com.tambal_ban.TambalBanApp).workshopRepository
+    private val repository: WorkshopRepository = (application as TambalBanApp).workshopRepository
+    private val locationService = LocationService.getInstance(application)
 
     private val _workshops = MutableLiveData<List<Workshop>>(emptyList())
     val workshops: LiveData<List<Workshop>> = _workshops
@@ -19,154 +27,65 @@ class WorkshopListViewModel(application: android.app.Application) : androidx.lif
     private val _isLoading = MutableLiveData<Boolean>()
     val isLoading: LiveData<Boolean> = _isLoading
 
-    private val _isMoreLoading = MutableLiveData<Boolean>()
-    val isMoreLoading: LiveData<Boolean> = _isMoreLoading
-
     private val _error = MutableLiveData<String?>()
     val error: LiveData<String?> = _error
 
-    private var currentPage = 0
-    private val pageSize = 10
-    private var isLastPage = false
-    private var currentLat: Double? = null
-    private var currentLon: Double? = null
-    private var currentQuery: String? = null
-
-    fun fetchNearbyWorkshops(lat: Double, lon: Double, radiusMeters: Int, refresh: Boolean = true) {
-        if (refresh) {
-            currentPage = 0
-            isLastPage = false
-            _workshops.value = emptyList()
-            _isLoading.value = true
-        } else {
-            if (isLastPage || _isMoreLoading.value == true) return
-            _isMoreLoading.value = true
+    var onlyWithPhone = false
+        set(value) {
+            field = value
+            showMatches()
+        }
+    var onlyWithHours = false
+        set(value) {
+            field = value
+            showMatches()
         }
 
-        currentLat = lat
-        currentLon = lon
-        currentQuery = null
-        _error.value = null
-        
-        viewModelScope.launch {
+    private var loaded: List<Workshop> = emptyList()
+    private var shownQuery = ""
+    private var job: Job? = null
+
+    fun fetchAllWorkshops() = load("", 0)
+
+    fun searchWorkshops(query: String) = load(query, 0)
+
+    /** Waits for a pause in the typing. */
+    fun onSearchTextChanged(query: String) {
+        if (query != shownQuery) load(query, 500)
+    }
+
+    private fun load(query: String, waitMillis: Long) {
+        job?.cancel() // an older, slower answer must not replace this one
+        job = viewModelScope.launch {
+            delay(waitMillis)
+            shownQuery = query
+            loaded = emptyList()
+            _error.value = null
+            _isLoading.value = true
+            showMatches()
             try {
-                val result = repository.getNearbyWorkshops(
-                    lat, lon, radiusMeters, getApplication(),
-                    limit = pageSize,
-                    offset = currentPage * pageSize
-                )
-                
-                val currentList = _workshops.value ?: emptyList()
-                if (result.isEmpty()) {
-                    isLastPage = true
-                } else {
-                    _workshops.value = currentList + result
-                    currentPage++
-                }
+                val found = if (query.isBlank()) repository.getAllWorkshops(getApplication()) else repository.searchWorkshops(query, getApplication())
+                loaded = nearestFirst(found)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
-                _error.value = e.message ?: "An unknown error occurred"
-            } finally {
-                _isLoading.value = false
-                _isMoreLoading.value = false
+                _error.value = e.message
             }
+            _isLoading.value = false
+            showMatches()
         }
     }
 
-    fun fetchAllWorkshops(refresh: Boolean = true) {
-        if (refresh) {
-            currentPage = 0
-            isLastPage = false
-            _workshops.value = emptyList()
-            _isLoading.value = true
-        } else {
-            if (isLastPage || _isMoreLoading.value == true) return
-            _isMoreLoading.value = true
-        }
-
-        currentQuery = null
-        currentLat = null
-        currentLon = null
-        _error.value = null
-
-        viewModelScope.launch {
-            try {
-                val result = repository.getAllWorkshops(
-                    getApplication(),
-                    limit = pageSize,
-                    offset = currentPage * pageSize
-                )
-
-                val currentList = _workshops.value ?: emptyList()
-                if (result.isEmpty()) {
-                    isLastPage = true
-                } else {
-                    _workshops.value = currentList + result
-                    currentPage++
-                }
-            } catch (e: Exception) {
-                _error.value = e.message ?: "An unknown error occurred"
-            } finally {
-                _isLoading.value = false
-                _isMoreLoading.value = false
-            }
-        }
+    private fun nearestFirst(found: List<Workshop>): List<Workshop> {
+        val from = locationService.location.value ?: return found
+        return found
+            .onEach { it.distance = GeoUtils.calculateDistance(from.latitude, from.longitude, it.lat, it.lon) }
+            .sortedBy { it.distance }
     }
 
-    fun searchWorkshops(query: String, refresh: Boolean = true) {
-        if (query.isEmpty()) {
-            fetchAllWorkshops(refresh)
-            return
-        }
-
-        if (refresh) {
-            currentPage = 0
-            isLastPage = false
-            _workshops.value = emptyList()
-            _isLoading.value = true
-        } else {
-            if (isLastPage || _isMoreLoading.value == true) return
-            _isMoreLoading.value = true
-        }
-
-        currentQuery = query
-        _error.value = null
-
-        viewModelScope.launch {
-            try {
-                val result = repository.searchWorkshops(
-                    query, getApplication(),
-                    limit = pageSize,
-                    offset = currentPage * pageSize
-                )
-
-                val currentList = _workshops.value ?: emptyList()
-                if (result.isEmpty()) {
-                    isLastPage = true
-                } else {
-                    _workshops.value = currentList + result
-                    currentPage++
-                }
-            } catch (e: Exception) {
-                _error.value = e.message ?: "An unknown error occurred"
-            } finally {
-                _isLoading.value = false
-                _isMoreLoading.value = false
-            }
-        }
-    }
-
-    fun loadMore() {
-        val query = currentQuery
-        if (query != null) {
-            searchWorkshops(query, refresh = false)
-        } else {
-            val lat = currentLat
-            val lon = currentLon
-            if (lat != null && lon != null) {
-                fetchNearbyWorkshops(lat, lon, 5000, refresh = false)
-            } else {
-                fetchAllWorkshops(refresh = false)
-            }
+    private fun showMatches() {
+        _workshops.value = loaded.filter {
+            (!onlyWithPhone || !it.phone.isNullOrBlank()) && (!onlyWithHours || !it.openingHours.isNullOrBlank())
         }
     }
 }

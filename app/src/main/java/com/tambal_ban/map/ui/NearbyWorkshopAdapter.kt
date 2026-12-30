@@ -10,7 +10,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.tambal_ban.workshop.data.Workshop
 import com.tambal_ban.R
 import com.tambal_ban.databinding.ItemWorkshopNearbyBinding
-import com.tambal_ban.core.utils.GeoUtils
+import com.tambal_ban.core.ui.show
 
 class NearbyWorkshopAdapter(
     private val onSelect: (Workshop) -> Unit,
@@ -41,16 +41,13 @@ class NearbyWorkshopAdapter(
 
         fun bind(workshop: Workshop) {
             val selected = workshop.id == selectedId
-            val distance = workshop.distance?.let { GeoUtils.formatDistance(it) }
             binding.apply {
                 root.isSelected = selected
                 root.setBackgroundColor(if (selected) root.context.getColor(R.color.row_selected) else Color.TRANSPARENT)
                 root.setOnClickListener { onSelect(workshop) }
 
                 tvName.text = workshop.name
-                distancePlate.visibility = if (distance == null) View.GONE else View.VISIBLE
-                tvDistance.text = distance?.substringBefore(' ')
-                tvDistanceUnit.text = distance?.substringAfter(' ')
+                distancePlate.show(workshop.distance)
 
                 btnRoute.visibility = if (selected) View.GONE else View.VISIBLE
                 selectedActions.visibility = if (selected) View.VISIBLE else View.GONE

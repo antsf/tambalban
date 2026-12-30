@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - AdMob native ads in WorkshopListActivity: injected every 5 workshop items, memory-safe destroy in onDestroy
 
 ### Changed
+- Daftar: nearest first, filters for phone number and opening hours, photo only when there is one, link to add a workshop
+- Detail: shows only real data and names what is missing, map of the place, reviews can be written, reporting is one tap away
 - Bottom navigation Peta, Daftar, Profil. Home shows the count and straight-line distance of nearby workshops, with Rute
   and Detail on the selected one; close map markers are grouped; the map is dark in the dark theme
 - New look, shared with the website: ink, white and signal yellow, Passion One headings, 12 dp corners, tyre logo as
@@ -43,6 +45,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   review. Review deletion is now admin-only via the service role.
 
 ### Fixed
+- Detail no longer claims every workshop is open now or open 24 hours, and no longer dials a placeholder number
+- Telepon opens the dialer on Android 11 and newer
+- Daftar no longer repeats all workshops when scrolled to the end, and asks for ads only when their place is on screen
 - Signing out returns to the map; signing in again no longer closes the app
 - Home: a retry clears the error, and an empty search result is no longer replaced by nearby workshops
 - The map shows the OpenStreetMap attribution

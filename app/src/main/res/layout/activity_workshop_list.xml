@@ -1,125 +1,81 @@
-<?xml version="1.0" encoding="utf-8" ?>
-<androidx.constraintlayout.widget.ConstraintLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:background="@color/surface"
-    tools:context=".workshop.ui.WorkshopListActivity"
->
+    android:orientation="vertical"
+    tools:context=".workshop.ui.WorkshopListActivity">
 
-    <com.google.android.material.appbar.AppBarLayout
-        android:id="@+id/appBarLayout"
+    <androidx.coordinatorlayout.widget.CoordinatorLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        app:layout_constraintTop_toTopOf="parent"
-    >
+        android:layout_height="0dp"
+        android:layout_weight="1">
 
-        <com.google.android.material.appbar.MaterialToolbar
-            android:id="@+id/toolbar"
+        <!-- Everything below the search field scrolls: filters, rows, states and footer -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvWorkshops"
             android:layout_width="match_parent"
-            android:layout_height="?attr/actionBarSize"
+            android:layout_height="match_parent"
+            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+            app:layout_behavior="@string/appbar_scrolling_view_behavior"
+            tools:listitem="@layout/item_workshop_card" />
+
+        <com.google.android.material.appbar.AppBarLayout
+            android:id="@+id/appBarLayout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:background="@color/surface"
-            app:title="Daftar Tambal Ban"
-            app:titleCentered="true"
-            app:titleTextColor="@color/on_surface"
-            app:titleTextAppearance="@style/TextAppearance.Guardian.TitleMedium"
-        />
+            app:elevation="0dp"
+            app:liftOnScroll="false">
 
-        <com.tambal_ban.core.ui.TambalTextField
-            android:id="@+id/etSearch"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="16dp"
-            android:layout_marginBottom="8dp"
-            android:imeOptions="actionSearch"
-            app:fieldHint="Cari tambal ban..."
-            app:fieldIcon="@drawable/ic_search"
-        />
-    </com.google.android.material.appbar.AppBarLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="20dp"
+                android:paddingTop="18dp"
+                android:paddingBottom="2dp"
+                app:layout_scrollFlags="scroll">
 
-    <com.facebook.shimmer.ShimmerFrameLayout
-        android:id="@+id/shimmerView"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:visibility="gone"
-        app:layout_constraintBottom_toTopOf="@id/bottomBar"
-        app:layout_constraintTop_toBottomOf="@id/appBarLayout"
-    >
+                <TextView
+                    android:id="@+id/tvTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:accessibilityHeading="true"
+                    android:text="@string/list_title"
+                    android:textAppearance="@style/TextAppearance.Guardian.DisplaySmall"
+                    android:textColor="@color/on_surface"
+                    tools:targetApi="p" />
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="16dp"
-        >
-            <include layout="@layout/item_workshop_card_skeleton" />
-            <include layout="@layout/item_workshop_card_skeleton" />
-            <include layout="@layout/item_workshop_card_skeleton" />
-            <include layout="@layout/item_workshop_card_skeleton" />
-            <include layout="@layout/item_workshop_card_skeleton" />
-        </LinearLayout>
-    </com.facebook.shimmer.ShimmerFrameLayout>
+                <TextView
+                    android:id="@+id/tvSubtitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:accessibilityLiveRegion="polite"
+                    android:textColor="@color/on_surface_variant"
+                    android:textSize="15sp"
+                    tools:text="413 bengkel, dari yang terdekat." />
+            </LinearLayout>
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rvWorkshops"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:clipToPadding="false"
-        android:paddingTop="12dp"
-        android:paddingBottom="72dp"
-        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
-        app:layout_constraintBottom_toTopOf="@id/adContainer"
-        app:layout_constraintTop_toBottomOf="@id/appBarLayout"
-        tools:listitem="@layout/item_workshop_card"
-    />
+            <include
+                android:id="@+id/searchField"
+                layout="@layout/view_search_overlay"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="20dp"
+                android:layout_marginVertical="12dp" />
+        </com.google.android.material.appbar.AppBarLayout>
+    </androidx.coordinatorlayout.widget.CoordinatorLayout>
 
-    <!-- Banner Ad Container -->
     <FrameLayout
         android:id="@+id/adContainer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:visibility="gone"
-        app:layout_constraintBottom_toTopOf="@id/bottomBar"
-    />
+        android:visibility="gone" />
 
-    <LinearLayout
-        android:id="@+id/emptyState"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:visibility="gone"
-        app:layout_constraintBottom_toTopOf="@id/bottomBar"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/appBarLayout"
-    >
+    <include layout="@layout/view_bottom_nav" />
 
-        <ImageView
-            android:layout_width="120dp"
-            android:layout_height="120dp"
-            android:src="@drawable/ic_empty_workshops"
-            app:tint="@color/on_surface_variant"
-        />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/empty_no_workshop_around"
-            android:textAppearance="@style/TextAppearance.Guardian.TitleMedium"
-            android:textColor="@color/on_surface"
-        />
-    </LinearLayout>
-
-    <include
-        android:id="@+id/bottomBar"
-        layout="@layout/view_bottom_nav"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        app:layout_constraintBottom_toBottomOf="parent"
-    />
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+</LinearLayout>

@@ -5,10 +5,10 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import coil.load
-import coil.transform.RoundedCornersTransformation
 import com.google.android.gms.ads.nativead.NativeAd
 import com.tambal_ban.R
 import com.tambal_ban.core.ads.AdMobManager
+import com.tambal_ban.core.ui.show
 import com.tambal_ban.databinding.AdNativeBinding
 import com.tambal_ban.databinding.ItemWorkshopCardBinding
 import com.tambal_ban.workshop.data.Workshop
@@ -25,29 +25,38 @@ class WorkshopListAdapter(
     }
 
     private var workshops: List<Workshop> = emptyList()
-    val nativeAds: MutableList<NativeAd?> = mutableListOf()
+    private val nativeAds: MutableList<NativeAd?> = mutableListOf()
+    private val requestedSlots = mutableSetOf<Int>()
 
     fun submitList(newList: List<Workshop>) {
         workshops = newList
         val slotCount = workshops.size / AD_INTERVAL
         // Resize nativeAds list to match slot count, preserving loaded ads
         while (nativeAds.size < slotCount) nativeAds.add(null)
-        while (nativeAds.size > slotCount) nativeAds.removeAt(nativeAds.lastIndex)
+        while (nativeAds.size > slotCount) {
+            nativeAds.removeAt(nativeAds.lastIndex)?.destroy()
+            requestedSlots.remove(nativeAds.size)
+        }
         notifyDataSetChanged()
     }
 
-    fun updateNativeAd(slotIndex: Int, ad: NativeAd?) {
-        if (slotIndex < nativeAds.size) {
-            nativeAds[slotIndex] = ad
-            // Ad is inserted every AD_INTERVAL items; slot 0 is at position AD_INTERVAL - 1, etc.
-            val adapterPosition = (slotIndex + 1) * AD_INTERVAL + slotIndex
-            notifyItemChanged(adapterPosition)
+    /** Asks for an ad only when its slot comes on screen: the list holds hundreds of workshops. */
+    private fun requestAd(slot: Int) {
+        if (!requestedSlots.add(slot)) return
+        adMobManager.loadNativeAd { ad ->
+            if (ad != null && slot < nativeAds.size) {
+                nativeAds[slot] = ad
+                notifyItemChanged((slot + 1) * AD_INTERVAL + slot)
+            } else {
+                ad?.destroy() // the slot, or the whole screen, is gone
+            }
         }
     }
 
     fun destroyNativeAds() {
         nativeAds.forEach { it?.destroy() }
         nativeAds.clear()
+        requestedSlots.clear()
     }
 
     override fun getItemViewType(position: Int): Int {
@@ -95,6 +104,7 @@ class WorkshopListAdapter(
                 // Slot index: which ad position this is (0-based)
                 val slotIndex = position / (AD_INTERVAL + 1)
                 holder.bind(nativeAds.getOrNull(slotIndex))
+                requestAd(slotIndex)
             }
         }
     }
@@ -105,18 +115,18 @@ class WorkshopListAdapter(
         fun bind(workshop: Workshop) {
             binding.apply {
                 tvName.text = workshop.name
-                tvAddress.text = workshop.address ?: "-"
-                tvDistance.text = workshop.distance?.let { String.format("%.1f km", it) } ?: ""
-                tvRating.text = String.format("%.1f", workshop.rating)
-                tvRatingCount.text = "(${workshop.totalReviews})"
+                val address = workshop.address?.takeIf { it.isNotBlank() } ?: workshop.city.orEmpty()
+                tvAddress.text = address
+                tvAddress.visibility = if (address.isEmpty()) View.GONE else View.VISIBLE
+                distancePlate.show(workshop.distance)
 
-                tvStatus.text = "Buka"
-
-                ivWorkshop.load(workshop.imageUrl) {
+                val photo = workshop.imageUrl?.takeIf { it.isNotBlank() }
+                ivWorkshop.visibility = if (photo == null) View.GONE else View.VISIBLE
+                ivChevron.visibility = if (photo == null) View.VISIBLE else View.GONE
+                ivWorkshop.load(photo) {
                     crossfade(true)
-                    placeholder(R.drawable.bg_ambient_shadow)
-                    error(R.drawable.bg_ambient_shadow)
-                    transformations(RoundedCornersTransformation(16f))
+                    placeholder(R.drawable.bg_placeholder_workshop)
+                    error(R.drawable.bg_placeholder_workshop)
                 }
 
                 root.setOnClickListener { onWorkshopClick(workshop) }
@@ -128,11 +138,9 @@ class WorkshopListAdapter(
         RecyclerView.ViewHolder(binding.root) {
 
         fun bind(ad: NativeAd?) {
-            if (ad == null) {
-                binding.root.visibility = View.GONE
-                return
-            }
-            binding.root.visibility = View.VISIBLE
+            // Hiding the row itself would leave its height in the list, so hide what is inside.
+            binding.root.getChildAt(0).visibility = if (ad == null) View.GONE else View.VISIBLE
+            if (ad == null) return
             adMobManager.populateNativeAdView(ad, binding.root)
         }
     }

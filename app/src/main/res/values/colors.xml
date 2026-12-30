@@ -25,7 +25,6 @@
     <color name="surface_container_low">#E9E9E9</color>
     <color name="surface_container_lowest">#FFFFFF</color>
     <color name="field_bg">#FFFFFF</color>
-    <color name="marker_label_bg">#FFFFFF</color>
     <color name="marker_ring">#FFFFFF</color>
     <color name="user_location">#2563EB</color>
     <color name="nav_bg">#FFFFFF</color>
@@ -38,8 +37,9 @@
     <color name="on_surface_variant">#3B3D42</color>
 
     <!-- Status -->
-    <color name="success">#1A3E1A</color>
-    <color name="success_container">#D1E8D1</color>
+    <color name="warning">#5F3900</color>
+    <color name="warning_container">#FFF1D6</color>
+    <color name="warning_line">#F0C98A</color>
     <color name="rating_star">#FFB300</color>
     <color name="error">#9F1D17</color>
     <color name="on_error">#FFFFFF</color>

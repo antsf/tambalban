@@ -266,4 +266,38 @@
     <string name="service_balancing">Balancing</string>
     <string name="service_spooring">Spooring</string>
     <string name="service_roadside">Servis panggilan</string>
+
+    <!-- Daftar -->
+    <string name="list_title">Daftar bengkel</string>
+    <string name="list_loading">Sedang memuat…</string>
+    <string name="list_count">%1$d bengkel.</string>
+    <string name="list_count_nearest">%1$d bengkel, dari yang terdekat.</string>
+    <string name="filter_phone">Bisa ditelepon</string>
+    <string name="filter_hours">Ada jam buka</string>
+    <string name="list_missing">Ada yang belum tercatat?</string>
+    <string name="action_add_workshop">Tambah bengkel</string>
+    <string name="data_credit">Data: kontributor TambalBan dan © OpenStreetMap (ODbL). Jarak garis lurus.</string>
+
+    <!-- Detail -->
+    <string name="action_back">Kembali</string>
+    <string name="action_show_route">Tunjukkan rute</string>
+    <string name="action_complete">Bantu lengkapi</string>
+    <string name="action_report">Laporkan tutup atau lokasi salah</string>
+    <string name="label_hours">Jam buka</string>
+    <string name="source_osm">Sumber: OpenStreetMap</string>
+    <string name="source_user">Sumber: kontributor</string>
+    <string name="tag_straight_line">Jarak garis lurus</string>
+    <string name="detail_missing"><![CDATA[<b>Belum ada data:</b> %1$s.]]></string>
+    <string name="missing_address">alamat</string>
+    <string name="missing_phone">telepon</string>
+    <string name="missing_hours">jam buka</string>
+    <string name="workshop_photo">Foto %1$s</string>
+    <string name="workshop_map">Peta lokasi %1$s</string>
+    <string name="reviews_title">Ulasan</string>
+    <string name="reviews_empty">Belum ada ulasan.</string>
+    <string name="reviews_average">%1$.1f dari 5, %2$d ulasan</string>
+    <string name="action_write_review">Tulis ulasan</string>
+    <string name="review_login">Masuk dulu untuk menulis ulasan</string>
+    <string name="review_comment">Komentar (opsional)</string>
+    <string name="review_rating">Nilai, 1 sampai 5 bintang</string>
 </resources>

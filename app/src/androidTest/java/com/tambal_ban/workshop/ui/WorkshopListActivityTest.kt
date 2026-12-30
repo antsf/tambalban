@@ -33,7 +33,7 @@ class WorkshopListActivityTest {
     }
 
     @Test
-    fun toolbar_visible() {
-        onView(withId(R.id.toolbar)).check(matches(isDisplayed()))
+    fun title_visible() {
+        onView(withId(R.id.tvTitle)).check(matches(isDisplayed()))
     }
 }

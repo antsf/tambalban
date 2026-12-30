@@ -26,9 +26,6 @@ class WorkshopDetailViewModel(application: Application) : AndroidViewModel(appli
     private val _workshop = MutableLiveData<Workshop?>()
     val workshop: LiveData<Workshop?> = _workshop
 
-    private val _uiState = MutableLiveData<WorkshopDetailUIState>()
-    val uiState: LiveData<WorkshopDetailUIState> = _uiState
-
     private val _reviews = MutableLiveData<List<Review>>()
     val reviews: LiveData<List<Review>> = _reviews
 
@@ -54,7 +51,6 @@ class WorkshopDetailViewModel(application: Application) : AndroidViewModel(appli
             try {
                 val workshopResult = workshopRepository.getWorkshopById(workshopId)
                 _workshop.value = workshopResult
-                workshopResult?.let { mapToUIState(it) }
 
                 val reviewsResult = reviewRepository.getReviews(workshopId)
                 _reviews.value = reviewsResult.getOrDefault(emptyList())
@@ -64,32 +60,6 @@ class WorkshopDetailViewModel(application: Application) : AndroidViewModel(appli
                 _isLoading.value = false
             }
         }
-    }
-
-    private fun mapToUIState(workshop: Workshop) {
-        val context = getApplication<Application>()
-
-        val statusTextRes = com.tambal_ban.R.string.status_open_now
-        val statusText = context.getString(statusTextRes)
-        val statusColor = com.tambal_ban.R.color.success_container
-
-        val openingHoursDisplay = workshop.openingHours
-            ?: context.getString(com.tambal_ban.R.string.open_24h)
-
-        _uiState.value = WorkshopDetailUIState(
-            id = workshop.id,
-            name = workshop.name,
-            imageUrl = workshop.imageUrl,
-            fullAddress = workshop.address ?: context.getString(com.tambal_ban.R.string.address),
-            city = workshop.city,
-            province = workshop.province,
-            phoneNumber = workshop.phone ?: context.getString(com.tambal_ban.R.string.phone_number),
-            openingHours = openingHoursDisplay,
-            rating = workshop.rating.toString(),
-            reviewCountText = "(${workshop.totalReviews} ${context.getString(com.tambal_ban.R.string.reviews)})",
-            statusText = statusText,
-            statusColorRes = statusColor
-        )
     }
 
     fun submitReview(workshopId: String, rating: Int, comment: String) {

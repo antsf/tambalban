@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_distance_plate"
+    android:gravity="center_horizontal"
+    android:minWidth="56dp"
+    android:orientation="vertical"
+    android:paddingHorizontal="6dp"
+    android:paddingTop="16dp"
+    android:paddingBottom="4dp">
+
+    <TextView
+        android:id="@+id/tvDistance"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/passion_one"
+        android:includeFontPadding="false"
+        android:textColor="@color/ink"
+        android:textSize="22sp"
+        tools:text="89" />
+
+    <TextView
+        android:id="@+id/tvDistanceUnit"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/passion_one"
+        android:includeFontPadding="false"
+        android:textColor="@color/ink"
+        android:textSize="13sp"
+        tools:text="m" />
+</LinearLayout>
