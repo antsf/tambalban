@@ -47,6 +47,12 @@ class ProfileActivityTest {
     }
 
     @Test
+    fun privacyAndDeleteAccount_visible() {
+        onView(withId(R.id.btnPrivacy)).perform(scrollTo()).check(matches(isDisplayed()))
+        onView(withId(R.id.btnDeleteAccount)).perform(scrollTo()).check(matches(isDisplayed()))
+    }
+
+    @Test
     fun addWorkshopButton_visible() {
         onView(withId(R.id.btnAddWorkshop)).check(matches(isDisplayed()))
     }

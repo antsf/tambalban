@@ -89,6 +89,10 @@
     <string name="setting_dark_mode">Tema gelap</string>
     <string name="action_rate_app">Beri rating</string>
     <string name="action_share_app">Bagikan aplikasi</string>
+    <string name="action_privacy">Kebijakan privasi</string>
+    <string name="action_delete_account">Hapus akun</string>
+    <string name="url_privacy" translatable="false">https://sites.google.com/view/tambalbanapp/kebijakan-privasi</string>
+    <string name="url_delete_account" translatable="false">https://sites.google.com/view/tambalbanapp/hapus-akun</string>
     <string name="dialog_logout_title">Keluar</string>
     <string
         name="dialog_logout_message"

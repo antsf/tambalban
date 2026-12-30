@@ -164,7 +164,19 @@
                 android:layout_height="wrap_content" />
 
             <include
+                android:id="@+id/btnPrivacy"
+                layout="@layout/item_profile_row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <include
                 android:id="@+id/btnLogout"
+                layout="@layout/item_profile_row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <include
+                android:id="@+id/btnDeleteAccount"
                 layout="@layout/item_profile_row"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content" />

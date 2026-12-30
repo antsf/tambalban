@@ -22,20 +22,8 @@ object IntentUtils {
     fun dialPhoneNumber(context: Context, phoneNumber: String): Boolean =
         tryStart(context, Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", phoneNumber, null)))
 
-    /**
-     * Create intent to call phone number directly (requires CALL_PHONE permission)
-     */
-    fun callPhoneNumber(context: Context, phoneNumber: String) {
-        val intent = Intent(Intent.ACTION_CALL).apply {
-            data = Uri.parse("tel:$phoneNumber")
-        }
-        try {
-            context.startActivity(intent)
-        } catch (e: SecurityException) {
-            // Fall back to dial if permission not granted
-            dialPhoneNumber(context, phoneNumber)
-        }
-    }
+    fun openWeb(context: Context, url: String): Boolean =
+        tryStart(context, Intent(Intent.ACTION_VIEW, Uri.parse(url)))
 
     /**
      * Create intent to open navigation to a location
