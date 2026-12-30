@@ -25,7 +25,7 @@ object GeoUtils {
         return if (distanceKm < 1.0) {
             String.format(Locale.getDefault(), "%.0f m", distanceKm * 1000)
         } else {
-            String.format(Locale.getDefault(), "%.1f km", distanceKm)
+            String.format(Locale.getDefault(), if (distanceKm < 10) "%.1f km" else "%.0f km", distanceKm)
         }
     }
 }

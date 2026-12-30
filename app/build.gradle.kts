@@ -112,6 +112,7 @@ dependencies {
     implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.fragment.ktx)
     implementation(libs.androidx.preference.ktx)
+    implementation(libs.androidx.recyclerview)
 
     // Lifecycle
     implementation(libs.lifecycle.viewmodel.ktx)

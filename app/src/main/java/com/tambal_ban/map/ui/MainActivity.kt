@@ -5,38 +5,26 @@ import com.tambal_ban.map.viewmodel.*
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.content.res.Configuration
-import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.Color
-import android.graphics.Paint
 import android.graphics.Rect
-import android.graphics.drawable.BitmapDrawable
 import android.os.Bundle
-import android.provider.Settings
 import android.view.MotionEvent
 import android.view.View
-import android.view.accessibility.AccessibilityManager
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.core.content.ContextCompat
-import androidx.core.content.res.ResourcesCompat
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
 import com.tambal_ban.R
-import com.tambal_ban.core.utils.AnalyticsHelper
 import com.tambal_ban.workshop.data.Workshop
 import com.tambal_ban.databinding.ActivityMainBinding
+import com.tambal_ban.core.ui.dp
+import com.tambal_ban.core.ui.isNight
+import com.tambal_ban.core.ui.setup
 import com.tambal_ban.core.utils.Constants
 import com.tambal_ban.core.utils.IntentUtils
 import com.tambal_ban.core.utils.MapUtils
 import com.tambal_ban.workshop.ui.WorkshopDetailActivity
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import org.osmdroid.events.DelayedMapListener
 import org.osmdroid.events.MapListener
 import org.osmdroid.events.ScrollEvent
@@ -110,43 +98,17 @@ class MainActivity : com.tambal_ban.core.ui.BaseActivity() {
     }
 
     private fun setupSearch() {
-        binding.searchOverlay.etSearch.addTextChangedListener(object : android.text.TextWatcher {
-            override fun afterTextChanged(s: android.text.Editable?) {
-                val query = s?.toString() ?: ""
+        binding.searchOverlay.setup(
+            this,
+            onTextChanged = { query ->
                 viewModel.onSearchTextChanged(query)
-                binding.searchOverlay.btnClearSearch.visibility = if (query.isEmpty()) View.INVISIBLE else View.VISIBLE
                 if (query.isEmpty()) binding.searchOverlay.suggestionsCard.visibility = View.GONE
-            }
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
-        })
-
-        binding.searchOverlay.btnClearSearch.setOnClickListener {
-            binding.searchOverlay.etSearch.text.clear()
-            binding.searchOverlay.etSearch.requestFocus()
-        }
-
-        binding.searchOverlay.etSearch.setOnFocusChangeListener { _, focused ->
-            binding.searchOverlay.searchCard.strokeWidth = dp(if (focused) 4 else 2)
-            binding.searchOverlay.searchCard.strokeColor = getColor(if (focused) R.color.accent else R.color.outline)
-        }
-        animateSearchHint()
-
-        binding.searchOverlay.etSearch.setOnEditorActionListener { v, actionId, _ ->
-            if (actionId == android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH) {
-                val imm = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
-                imm.hideSoftInputFromWindow(v.windowToken, 0)
-                
-                binding.searchOverlay.etSearch.clearFocus()
+            },
+            onSearch = { query ->
                 binding.searchOverlay.suggestionsCard.visibility = View.GONE
-                val query = v.text.toString()
-                AnalyticsHelper.logSearch(query)
                 viewModel.searchWorkshops(query)
-                true
-            } else {
-                false
             }
-        }
+        )
 
         suggestionAdapter = SearchSuggestionAdapter { workshop ->
             binding.searchOverlay.etSearch.setText(workshop.name)
@@ -159,34 +121,6 @@ class MainActivity : com.tambal_ban.core.ui.BaseActivity() {
         }
 
         binding.searchOverlay.rvSuggestions.adapter = suggestionAdapter
-    }
-
-    /** Types example searches into the empty field, until it is used. */
-    private fun animateSearchHint() {
-        val examples = resources.getStringArray(R.array.search_examples)
-        val field = binding.searchOverlay.etSearch
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                val motionOff = Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
-                val screenReader = getSystemService(AccessibilityManager::class.java).isTouchExplorationEnabled
-                field.hint = getString(R.string.search_hint)
-                if (motionOff || screenReader) return@repeatOnLifecycle
-                delay(1200)
-                var next = 0
-                while (true) {
-                    val example = examples[next++ % examples.size]
-                    for (length in (1..example.length) + (example.length - 1 downTo 0)) {
-                        if (field.hasFocus() || field.text.isNotEmpty()) {
-                            field.hint = getString(R.string.search_hint)
-                            while (field.hasFocus() || field.text.isNotEmpty()) delay(400)
-                            break
-                        }
-                        field.hint = getString(R.string.search_hint_example, example.take(length))
-                        delay(if (length == example.length) 1600 else 80)
-                    }
-                }
-            }
-        }
     }
 
     private fun setupBottomSheet() {
@@ -339,7 +273,7 @@ class MainActivity : com.tambal_ban.core.ui.BaseActivity() {
     private fun enableMyLocation() {
         if (myLocationOverlay != null) return
         myLocationOverlay = MyLocationNewOverlay(GpsMyLocationProvider(this), binding.mapView).apply {
-            val dot = circleIcon(20, 3, getColor(R.color.user_location), Color.WHITE, 7, 0x472563EB)
+            val dot = MapUtils.locationDot(this@MainActivity)
             setPersonIcon(dot.bitmap)
             setDirectionIcon(dot.bitmap)
             setPersonAnchor(0.5f, 0.5f)
@@ -365,15 +299,15 @@ class MainActivity : com.tambal_ban.core.ui.BaseActivity() {
         val ring = getColor(R.color.marker_ring)
         val signal = getColor(R.color.signal)
         val ink = getColor(R.color.ink)
-        val single = circleIcon(34, 10, signal, ink, 2, ring)
+        val single = MapUtils.circleIcon(this, 34, 10, signal, ink, 2, ring)
         val gap = if (map.zoomLevelDouble >= Constants.CLUSTER_MAX_ZOOM) 0 else dp(44)
         clusterWorkshops(viewModel.workshops.value.orEmpty(), TileSystem.MapSize(map.zoomLevelDouble), gap, selectedId).forEach { group ->
             val first = group.first()
             val marker = Marker(map).apply {
                 position = GeoPoint(first.lat, first.lon)
                 icon = when {
-                    group.size > 1 -> circleIcon(44, 7, signal, ink, 2, ring, group.size.toString())
-                    first.id == selectedId -> circleIcon(48, 13, signal, ink, 4, signal)
+                    group.size > 1 -> MapUtils.circleIcon(this@MainActivity, 44, 7, signal, ink, 2, ring, group.size.toString())
+                    first.id == selectedId -> MapUtils.selectedMarker(this@MainActivity)
                     else -> single
                 }
                 setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
@@ -386,31 +320,6 @@ class MainActivity : com.tambal_ban.core.ui.BaseActivity() {
         }
         map.invalidate()
     }
-
-    /** A disc with a rim inside [sizeDp] and a ring around it: the tyre marker, a cluster, or the location dot. */
-    private fun circleIcon(sizeDp: Int, rimDp: Int, fill: Int, rim: Int, ringDp: Int, ring: Int, text: String? = null): BitmapDrawable {
-        val radius = dp(sizeDp) / 2f
-        val center = radius + dp(ringDp)
-        val bitmap = Bitmap.createBitmap((center * 2).toInt(), (center * 2).toInt(), Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        canvas.drawCircle(center, center, center, paint.apply { color = ring })
-        canvas.drawCircle(center, center, radius, paint.apply { color = rim })
-        canvas.drawCircle(center, center, radius - dp(rimDp), paint.apply { color = fill })
-        if (text != null) {
-            paint.color = rim
-            paint.textAlign = Paint.Align.CENTER
-            paint.typeface = ResourcesCompat.getFont(this, R.font.passion_one)
-            paint.textSize = dp(if (text.length > 2) 16 else 20).toFloat()
-            canvas.drawText(text, center, center - (paint.ascent() + paint.descent()) / 2, paint)
-        }
-        return BitmapDrawable(resources, bitmap)
-    }
-
-    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
-
-    private fun isNight(): Boolean =
-        resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
         if (event.action == MotionEvent.ACTION_DOWN) {

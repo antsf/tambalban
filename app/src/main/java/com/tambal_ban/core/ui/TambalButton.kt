@@ -53,13 +53,13 @@ class TambalButton @JvmOverloads constructor(
                 isEnabled(isEnabled)
 
                 // Custom Colors (Override variants)
-                val bgColor = getColor(R.styleable.TambalButton_btnBackgroundColor, -1)
-                if (bgColor != -1) {
+                if (hasValue(R.styleable.TambalButton_btnBackgroundColor)) {
+                    val bgColor = getColor(R.styleable.TambalButton_btnBackgroundColor, 0)
                     button.backgroundTintList = ColorStateList.valueOf(bgColor)
                 }
 
-                val contentColor = getColor(R.styleable.TambalButton_btnContentColor, -1)
-                if (contentColor != -1) {
+                if (hasValue(R.styleable.TambalButton_btnContentColor)) {
+                    val contentColor = getColor(R.styleable.TambalButton_btnContentColor, 0)
                     button.setTextColor(contentColor)
                     button.iconTint = ColorStateList.valueOf(contentColor)
                     progressBar.setIndicatorColor(contentColor)
