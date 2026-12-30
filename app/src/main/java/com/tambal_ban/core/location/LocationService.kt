@@ -124,23 +124,16 @@ class LocationService(private val context: Context) {
         _locationError.value = null
     }
 
-    /**
-     * Get last known location asynchronously
-     */
+    /** Where the phone is now; null without permission or a fix. */
     @SuppressLint("MissingPermission")
-    suspend fun getLastKnownLocation(): Location? = suspendCancellableCoroutine { continuation ->
+    suspend fun currentLocation(): Location? = suspendCancellableCoroutine { continuation ->
         if (!hasLocationPermission()) {
             continuation.resume(null)
             return@suspendCancellableCoroutine
         }
-
-        fusedLocationClient.lastLocation
-            .addOnSuccessListener { location ->
-                continuation.resume(location)
-            }
-            .addOnFailureListener {
-                continuation.resume(null)
-            }
+        fusedLocationClient.getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, null)
+            .addOnSuccessListener { continuation.resume(it) }
+            .addOnFailureListener { continuation.resume(null) }
     }
 
     companion object {

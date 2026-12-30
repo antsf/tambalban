@@ -15,6 +15,8 @@ import androidx.lifecycle.lifecycleScope
 import com.tambal_ban.R
 import com.tambal_ban.TambalBanApp
 import com.tambal_ban.auth.ui.LoginActivity
+import com.tambal_ban.core.network.serverError
+import com.tambal_ban.core.network.userMessage
 import com.tambal_ban.core.ui.BaseActivity
 import com.tambal_ban.core.utils.AnalyticsHelper
 import com.tambal_ban.databinding.ActivitySuggestChangeBinding
@@ -27,7 +29,6 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.jsonPrimitive
-import org.json.JSONObject
 import org.osmdroid.events.MapListener
 import org.osmdroid.events.ScrollEvent
 import org.osmdroid.events.ZoomEvent
@@ -78,8 +79,8 @@ class SuggestChangeActivity : BaseActivity() {
         kind = Kind.valueOf(intent.getStringExtra(EXTRA_KIND) ?: Kind.DATA.name)
         workshopId = intent.getStringExtra(EXTRA_ID) ?: return finish()
 
-        binding.toolbar.setTitle(kind.title)
-        binding.toolbar.setNavigationOnClickListener { finish() }
+        binding.header.tvHeader.setText(kind.title)
+        binding.header.btnBack.setOnClickListener { finish() }
         binding.btnRetry.setOnClickListener { load() }
         binding.btnSend.setOnClickListener { send() }
         binding.btnPhoto.setOnClickListener {
@@ -230,11 +231,10 @@ class SuggestChangeActivity : BaseActivity() {
                 } else if (response.code() == 401) {
                     signIn()
                 } else {
-                    val message = runCatching { JSONObject(response.errorBody()!!.string()).getString("error") }.getOrNull()
-                    toast(message ?: getString(R.string.suggest_failed))
+                    toast(response.serverError().userMessage(this@SuggestChangeActivity, R.string.suggest_failed))
                 }
             } catch (e: Exception) {
-                toast(getString(R.string.suggest_failed))
+                toast(e.userMessage(this@SuggestChangeActivity, R.string.suggest_failed))
             } finally {
                 binding.btnSend.setLoading(false)
             }

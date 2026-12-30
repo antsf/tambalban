@@ -4,6 +4,7 @@
         <attr name="android:hint" />
         <attr name="android:inputType" />
         <attr name="android:imeOptions" />
+        <attr name="fieldLabel" format="string" />
         <attr name="fieldHint" format="string" />
         <attr name="fieldIcon" format="reference" />
         <attr name="fieldVariant" format="enum">

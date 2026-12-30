@@ -1,4 +1,8 @@
 package com.tambal_ban.workshop.data
+import com.tambal_ban.R
+import com.tambal_ban.core.network.ServerError
+import com.tambal_ban.core.network.serverError
+import com.tambal_ban.core.utils.jpegBytes
 import com.tambal_ban.workshop.ui.*
 import com.tambal_ban.workshop.viewmodel.*
 import com.tambal_ban.workshop.data.*
@@ -256,7 +260,7 @@ class WorkshopRepository(
             if (response.isSuccessful && response.body() != null) {
                 Result.success(response.body()!!)
             } else {
-                Result.failure(Exception("Submit failed: ${response.code()} ${response.message()}"))
+                Result.failure(response.serverError())
             }
         } catch (e: Exception) {
             Log.e(TAG, "Error adding workshop", e)
@@ -266,13 +270,12 @@ class WorkshopRepository(
     }
 
     suspend fun uploadImage(imageUri: Uri, context: Context): String {
-        val bytes = context.contentResolver.openInputStream(imageUri)?.readBytes()
-            ?: throw Exception("Cannot read image from URI")
+        val bytes = jpegBytes(context, imageUri) ?: throw ServerError(context.getString(R.string.error_photo_unreadable))
         val body = bytes.toRequestBody("image/jpeg".toMediaType())
         val part = MultipartBody.Part.createFormData("file", "workshop.jpg", body)
         val response = apiService.uploadWorkshopImage(part)
         if (!response.isSuccessful || response.body() == null) {
-            throw Exception("Image upload failed: ${response.code()}")
+            throw response.serverError()
         }
         return response.body()!!.url
     }

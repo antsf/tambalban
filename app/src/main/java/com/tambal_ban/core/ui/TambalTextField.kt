@@ -1,11 +1,16 @@
 package com.tambal_ban.core.ui
 
 import android.content.Context
+import android.graphics.Typeface
+import android.os.Bundle
+import android.os.Parcelable
 import android.text.InputType
 import android.text.TextWatcher
 import android.util.AttributeSet
+import android.util.SparseArray
 import android.view.LayoutInflater
-import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.TextView
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import com.tambal_ban.R
@@ -14,18 +19,23 @@ class TambalTextField @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0
-) : FrameLayout(context, attrs, defStyleAttr) {
+) : LinearLayout(context, attrs, defStyleAttr) {
 
     private val textInputLayout: TextInputLayout
     private val editText: TextInputEditText
 
     init {
+        orientation = VERTICAL
         LayoutInflater.from(context).inflate(R.layout.view_tambal_text_field, this, true)
         textInputLayout = findViewById(R.id.textInputLayout)
         editText = findViewById(R.id.editText)
 
         context.obtainStyledAttributes(attrs, R.styleable.TambalTextField).apply {
             try {
+                getString(R.styleable.TambalTextField_fieldLabel)?.let {
+                    findViewById<TextView>(R.id.tvFieldLabel).apply { text = it; visibility = VISIBLE }
+                }
+
                 // Hint
                 val hint = getString(R.styleable.TambalTextField_fieldHint) ?: getString(R.styleable.TambalTextField_android_hint)
                 editText.hint = hint
@@ -65,6 +75,7 @@ class TambalTextField @JvmOverloads constructor(
             }
             2 -> { // Password
                 editText.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+                editText.typeface = Typeface.DEFAULT // password fields default to monospace
                 textInputLayout.endIconMode = TextInputLayout.END_ICON_PASSWORD_TOGGLE
                 textInputLayout.setEndIconDrawable(R.drawable.selector_password_toggle)
             }
@@ -75,6 +86,20 @@ class TambalTextField @JvmOverloads constructor(
                 editText.inputType = InputType.TYPE_CLASS_TEXT
             }
         }
+    }
+
+    // Every field holds a child with the same id: left to the children, all fields would come back with the last one's text.
+    override fun dispatchSaveInstanceState(container: SparseArray<Parcelable>) = dispatchFreezeSelfOnly(container)
+    override fun dispatchRestoreInstanceState(container: SparseArray<Parcelable>) = dispatchThawSelfOnly(container)
+
+    override fun onSaveInstanceState(): Parcelable =
+        Bundle().apply { putParcelable("self", super.onSaveInstanceState()); putString("text", text) }
+
+    override fun onRestoreInstanceState(state: Parcelable?) {
+        val saved = state as Bundle
+        @Suppress("DEPRECATION")
+        super.onRestoreInstanceState(saved.getParcelable("self"))
+        setText(saved.getString("text").orEmpty())
     }
 
     fun setText(text: String) {

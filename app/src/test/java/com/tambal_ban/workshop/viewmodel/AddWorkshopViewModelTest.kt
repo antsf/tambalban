@@ -1,23 +1,28 @@
 package com.tambal_ban.workshop.viewmodel
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
+import androidx.lifecycle.SavedStateHandle
 import com.tambal_ban.TambalBanApp
-import com.tambal_ban.auth.data.AuthRepository
+import com.tambal_ban.core.location.Area
+import com.tambal_ban.core.location.areaAt
+import com.tambal_ban.core.network.ServerError
 import com.tambal_ban.workshop.data.Workshop
 import com.tambal_ban.workshop.data.WorkshopRepository
+import com.tambal_ban.workshop.data.WorkshopSubmission
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.mockkStatic
+import io.mockk.unmockkStatic
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
-import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -30,209 +35,108 @@ class AddWorkshopViewModelTest {
     @get:Rule
     val instantTaskExecutorRule = InstantTaskExecutorRule()
 
-    private val testDispatcher = StandardTestDispatcher()
-    private val workshopRepo = mockk<WorkshopRepository>()
-    private val authRepo = mockk<AuthRepository>()
+    private val dispatcher = StandardTestDispatcher()
+    private val repository = mockk<WorkshopRepository>()
     private val app = mockk<TambalBanApp>(relaxed = true)
     private lateinit var viewModel: AddWorkshopViewModel
 
-    private val sampleWorkshop = Workshop(
-        id = "ws-1",
-        name = "Tambal Ban Jaya",
-        lat = -6.2,
-        lon = 106.8,
-        city = "Jakarta"
-    )
+    private val here = doubleArrayOf(-6.2561, 106.7901)
+    private val near = Workshop(id = "near", name = "JK Wheel", lat = -6.2562, lon = 106.7901)
+    private val nearer = Workshop(id = "nearer", name = "Revo Wheels", lat = -6.2561, lon = 106.7901)
+    private val far = Workshop(id = "far", name = "Jauh", lat = -6.2575, lon = 106.7901)
 
     @Before
     fun setUp() {
-        Dispatchers.setMain(testDispatcher)
-        every { app.workshopRepository } returns workshopRepo
-        every { app.authRepository } returns authRepo
-        every { authRepo.isLoggedIn() } returns true
-        every { authRepo.getUserId() } returns "user-123"
-        viewModel = AddWorkshopViewModel(app)
+        Dispatchers.setMain(dispatcher)
+        mockkStatic("com.tambal_ban.core.location.AreaKt")
+        coEvery { areaAt(any(), any(), any()) } returns Area("Jalan Radio Dalam", "Jakarta Selatan", "DKI Jakarta")
+        every { app.workshopRepository } returns repository
+        listed()
+        viewModel = AddWorkshopViewModel(app, SavedStateHandle())
     }
 
     @After
     fun tearDown() {
+        unmockkStatic("com.tambal_ban.core.location.AreaKt")
         Dispatchers.resetMain()
     }
 
+    private fun listed(vararg workshops: Workshop) {
+        coEvery { repository.getNearbyWorkshops(any(), any(), any(), any(), any(), any()) } returns workshops.toList()
+    }
+
+    private fun settle() = dispatcher.scheduler.advanceUntilIdle()
+
     @Test
-    fun `addWorkshop success updates submissionResult`() = runTest {
-        coEvery { workshopRepo.addWorkshop(any(), any(), any()) } returns Result.success(sampleWorkshop)
+    fun `without a pin there is no next step`() {
+        viewModel.next()
+        settle()
+        assertFalse(viewModel.onForm.value!!)
+    }
 
-        viewModel.addWorkshop(
-            name = "Tambal Ban Jaya",
-            address = "Jl. Sudirman No. 1",
-            city = "Jakarta",
-            lat = -6.2,
-            lon = 106.8,
-            phone = "08123456789"
-        )
-        testDispatcher.scheduler.advanceUntilIdle()
+    @Test
+    fun `each workshop within 100 m is asked about once, nearest first`() {
+        listed(far, near, nearer)
+        viewModel.movePin(here)
+        settle()
+        assertEquals("nearer", viewModel.twin.value?.id)
 
-        assertTrue(viewModel.submissionResult.value!!.isSuccess)
+        viewModel.next()
+        settle()
+        assertEquals("near", viewModel.twin.value?.id)
+        assertFalse(viewModel.onForm.value!!)
+
+        viewModel.next()
+        settle()
+        assertNull(viewModel.twin.value)
+        assertTrue(viewModel.onForm.value!!)
+    }
+
+    @Test
+    fun `next asks before the check for the pin has finished`() {
+        listed(near)
+        viewModel.movePin(here)
+        viewModel.next()
+        settle()
+        assertEquals("near", viewModel.twin.value?.id)
+        assertFalse(viewModel.onForm.value!!)
+    }
+
+    @Test
+    fun `only the rough place is looked up`() {
+        viewModel.movePin(here)
+        viewModel.next()
+        settle()
+        coVerify { repository.getNearbyWorkshops(-6.256, 106.79, 200, any(), any(), any()) }
+        coVerify { areaAt(any(), -6.256, 106.79) }
+    }
+
+    @Test
+    fun `the area of the pin is sent along`() {
+        coEvery { repository.addWorkshop(any(), any(), any()) } returns Result.success(near)
+        viewModel.movePin(here)
+        viewModel.next()
+        settle()
+
+        viewModel.submit(WorkshopSubmission("JK Wheel", here[0], here[1]))
+        settle()
+
+        coVerify { repository.addWorkshop(match { it.city == "Jakarta Selatan" && it.province == "DKI Jakarta" }, null, any()) }
+        assertTrue(viewModel.result.value!!.isSuccess)
+    }
+
+    @Test
+    fun `a refused submission is a failure and keeps the form open`() {
+        coEvery { repository.addWorkshop(any(), any(), any()) } returns Result.failure(ServerError("Terlalu banyak kiriman."))
+        viewModel.movePin(here)
+        viewModel.next()
+        settle()
+
+        viewModel.submit(WorkshopSubmission("JK Wheel", here[0], here[1]))
+        settle()
+
+        assertEquals("Terlalu banyak kiriman.", viewModel.result.value!!.exceptionOrNull()!!.message)
+        assertTrue(viewModel.onForm.value!!)
         assertFalse(viewModel.isLoading.value!!)
-    }
-
-    @Test
-    fun `addWorkshop failure updates submissionResult with error`() = runTest {
-        coEvery { workshopRepo.addWorkshop(any(), any(), any()) } returns Result.failure(Exception("Submit failed"))
-
-        viewModel.addWorkshop(
-            name = "Tambal Ban Jaya",
-            address = "Jl. Sudirman No. 1",
-            city = "Jakarta",
-            lat = -6.2,
-            lon = 106.8,
-            phone = "08123456789"
-        )
-        testDispatcher.scheduler.advanceUntilIdle()
-
-        assertTrue(viewModel.submissionResult.value!!.isFailure)
-        assertFalse(viewModel.isLoading.value!!)
-    }
-
-    @Test
-    fun `addWorkshop sets isLoading false after completion`() = runTest {
-        coEvery { workshopRepo.addWorkshop(any(), any(), any()) } returns Result.success(sampleWorkshop)
-
-        viewModel.addWorkshop(
-            name = "Tambal Ban Jaya",
-            address = "Jl. Sudirman",
-            city = "Jakarta",
-            lat = -6.2,
-            lon = 106.8,
-            phone = "08123456789"
-        )
-        testDispatcher.scheduler.advanceUntilIdle()
-
-        assertFalse(viewModel.isLoading.value!!)
-    }
-
-    @Test
-    fun `validateForm with all valid fields returns true`() {
-        val form = AddWorkshopFormState(
-            name = "Tambal Ban Jaya",
-            address = "Jl. Sudirman No. 1",
-            city = "Jakarta",
-            phone = "08123456789",
-            lat = -6.2,
-            lon = 106.8
-        )
-
-        val result = viewModel.validateForm(form)
-
-        assertTrue(result)
-        assertTrue(viewModel.formErrors.value!!.isEmpty())
-    }
-
-    @Test
-    fun `validateForm with empty name sets name error`() {
-        val form = AddWorkshopFormState(
-            name = "",
-            address = "Jl. Sudirman No. 1",
-            city = "Jakarta",
-            phone = "08123456789",
-            lat = -6.2,
-            lon = 106.8
-        )
-
-        val result = viewModel.validateForm(form)
-
-        assertFalse(result)
-        assertNotNull(viewModel.formErrors.value!!["name"])
-    }
-
-    @Test
-    fun `validateForm with empty city sets city error`() {
-        val form = AddWorkshopFormState(
-            name = "Tambal Ban",
-            address = "Jl. Sudirman",
-            city = "",
-            phone = "08123456789",
-            lat = -6.2,
-            lon = 106.8
-        )
-
-        val result = viewModel.validateForm(form)
-
-        assertFalse(result)
-        assertNotNull(viewModel.formErrors.value!!["city"])
-    }
-
-    @Test
-    fun `validateForm with invalid phone format sets phone error`() {
-        val form = AddWorkshopFormState(
-            name = "Tambal Ban",
-            address = "Jl. Sudirman",
-            city = "Jakarta",
-            phone = "abc",
-            lat = -6.2,
-            lon = 106.8
-        )
-
-        val result = viewModel.validateForm(form)
-
-        assertFalse(result)
-        assertNotNull(viewModel.formErrors.value!!["phone"])
-    }
-
-    @Test
-    fun `validateForm with invalid latitude sets lat error`() {
-        val form = AddWorkshopFormState(
-            name = "Tambal Ban",
-            address = "Jl. Sudirman",
-            city = "Jakarta",
-            phone = "08123456789",
-            lat = 200.0,
-            lon = 106.8
-        )
-
-        val result = viewModel.validateForm(form)
-
-        assertFalse(result)
-        assertNotNull(viewModel.formErrors.value!!["lat"])
-    }
-
-    @Test
-    fun `checkAuth updates isLoggedIn LiveData`() {
-        every { authRepo.isLoggedIn() } returns true
-
-        viewModel.checkAuth()
-
-        assertTrue(viewModel.isLoggedIn.value!!)
-    }
-
-    @Test
-    fun `updateFormField name updates formState`() {
-        viewModel.updateFormField("name", "New Workshop")
-
-        assertEquals("New Workshop", viewModel.formState.value!!.name)
-    }
-
-    @Test
-    fun `updateFormField city updates formState`() {
-        viewModel.updateFormField("city", "Bandung")
-
-        assertEquals("Bandung", viewModel.formState.value!!.city)
-    }
-
-    @Test
-    fun `submitWorkshop with invalid form sets submissionResult failure`() {
-        val form = AddWorkshopFormState(
-            name = "",
-            address = "",
-            city = "",
-            phone = "",
-            lat = -6.2,
-            lon = 106.8
-        )
-
-        viewModel.submitWorkshop(form)
-
-        assertTrue(viewModel.submissionResult.value!!.isFailure)
     }
 }

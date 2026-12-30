@@ -10,7 +10,7 @@ import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import com.tambal_ban.databinding.ActivityRegisterBinding
 import com.tambal_ban.core.utils.AnalyticsHelper
-import com.tambal_ban.core.utils.AuthErrorMapper
+import com.tambal_ban.core.network.userMessage
 import com.tambal_ban.map.ui.MainActivity
 
 /**
@@ -40,6 +40,7 @@ class RegisterActivity : com.tambal_ban.core.ui.BaseActivity() {
             viewModel.validateAndRegister(name, email, password)
         }
 
+        binding.header.btnBack.setOnClickListener { finish() }
         binding.tvLogin.setOnClickListener {
             finish()
         }
@@ -68,17 +69,11 @@ class RegisterActivity : com.tambal_ban.core.ui.BaseActivity() {
                 intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                 startActivity(intent)
             } else {
-                val error = result.exceptionOrNull()
-                val message = error?.let { AuthErrorMapper.map(it) } ?: getString(com.tambal_ban.R.string.register_error_general)
-                
-                // Show error message
-                Toast.makeText(this, message, Toast.LENGTH_LONG).show()
-                
-                // Optional: Map specific errors to fields
-                if (message.contains("email", ignoreCase = true)) {
-                    binding.etEmail.setError(message)
-                } else if (message.contains("password", ignoreCase = true)) {
-                    binding.etPassword.setError(message)
+                val message = result.exceptionOrNull()!!.userMessage(this, com.tambal_ban.R.string.register_error_general)
+                when {
+                    message.contains("email", ignoreCase = true) -> binding.etEmail.setError(message)
+                    message.contains("password", ignoreCase = true) -> binding.etPassword.setError(message)
+                    else -> Toast.makeText(this, message, Toast.LENGTH_LONG).show()
                 }
             }
         }

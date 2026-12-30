@@ -1,11 +1,9 @@
 package com.tambal_ban.auth.ui
 
-import androidx.core.widget.NestedScrollView
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.click
-import androidx.test.espresso.action.ViewActions.swipeUp
+import androidx.test.espresso.action.ViewActions.scrollTo
 import androidx.test.espresso.assertion.ViewAssertions.matches
-import androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.isEnabled
 import androidx.test.espresso.matcher.ViewMatchers.isNotClickable
@@ -15,6 +13,7 @@ import androidx.test.ext.junit.rules.ActivityScenarioRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.tambal_ban.BuildConfig
 import com.tambal_ban.R
+import org.hamcrest.Matchers.allOf
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -44,7 +43,7 @@ class ProfileActivityTest {
 
     @Test
     fun logoutButton_visible() {
-        onView(withId(R.id.btnLogout)).check(matches(isDisplayed()))
+        onView(withId(R.id.btnLogout)).perform(scrollTo()).check(matches(isDisplayed()))
     }
 
     @Test
@@ -54,13 +53,12 @@ class ProfileActivityTest {
 
     @Test
     fun themeToggle_visible() {
-        onView(withId(R.id.switchTheme)).check(matches(isDisplayed()))
+        onView(allOf(withId(R.id.rowSwitch), isDisplayed())).check(matches(isDisplayed()))
     }
 
     @Test
     fun appVersion_visibleAtTheEnd_notClickable() {
-        onView(isAssignableFrom(NestedScrollView::class.java)).perform(swipeUp())
-        onView(withId(R.id.tvAppVersion))
+        onView(withId(R.id.tvAppVersion)).perform(scrollTo())
             .check(matches(isDisplayed()))
             .check(matches(withText("Tambal Ban Online versi ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")))
             .check(matches(isNotClickable()))

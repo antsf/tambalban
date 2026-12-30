@@ -4,6 +4,7 @@ import com.tambal_ban.auth.viewmodel.*
 import com.tambal_ban.auth.data.*
 
 import com.tambal_ban.core.network.TambalBanApiService
+import com.tambal_ban.core.network.serverError
 import com.tambal_ban.core.utils.CrashlyticsHelper
 import com.tambal_ban.workshop.*
 import com.tambal_ban.core.utils.AuthPrefs
@@ -29,7 +30,7 @@ class AuthRepository(
                     authResponse.user.email?.let { authPrefs.saveEmail(it) }
                     Result.success(authResponse)
                 } else {
-                    Result.failure(Exception("Login failed: ${response.message()}"))
+                    Result.failure(response.serverError())
                 }
             } catch (e: Exception) {
                 CrashlyticsHelper.logNonFatal(e, "login failed")
@@ -46,9 +47,11 @@ class AuthRepository(
                     authPrefs.saveAccessToken(authResponse.token)
                     authPrefs.saveUserId(authResponse.user.id)
                     authPrefs.saveEmail(authResponse.user.email ?: email)
+                    // Signing up takes no name. Without it the account still works, and Edit profil can set it.
+                    if (name.isNotBlank()) runCatching { apiService.updateProfile(mapOf("full_name" to name)) }
                     Result.success(authResponse)
                 } else {
-                    Result.failure(Exception("Registration failed: ${response.message()}"))
+                    Result.failure(response.serverError())
                 }
             } catch (e: Exception) {
                 CrashlyticsHelper.logNonFatal(e, "register failed")

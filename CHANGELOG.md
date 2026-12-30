@@ -18,6 +18,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - AdMob native ads in WorkshopListActivity: injected every 5 workshop items, memory-safe destroy in onDestroy
 
 ### Changed
+- Tambah bengkel in two steps: put the pin on the map, then the details. It asks whether a workshop within 100 m is the
+  same one, takes services and WhatsApp, and only the name is required
+- Masuk, Daftar akun, Profil and Edit profil follow the new look; Profil shows the latest suggestions and their status
 - Daftar: nearest first, filters for phone number and opening hours, photo only when there is one, link to add a workshop
 - Detail: shows only real data and names what is missing, map of the place, reviews can be written, reporting is one tap away
 - Bottom navigation Peta, Daftar, Profil. Home shows the count and straight-line distance of nearby workshops, with Rute
@@ -45,6 +48,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   review. Review deletion is now admin-only via the service role.
 
 ### Fixed
+- A new workshop that failed to send was reported as added, and the form was lost
+- A new workshop without a chosen location was placed in the middle of Jakarta
+- Photos over 5 MB or in HEIC are converted before upload instead of being refused
+- Signing in and up show the server's reason; the name given at sign-up is saved
+- Saving the profile no longer deletes the photo, and changing the photo no longer deletes the name and phone number
+- Edit profil no longer saves "-" as the name, and rotating the phone no longer mixes up form fields
+- The keyboard no longer covers form fields
 - Detail no longer claims every workshop is open now or open 24 hours, and no longer dials a placeholder number
 - Telepon opens the dialer on Android 11 and newer
 - Daftar no longer repeats all workshops when scrolled to the end, and asks for ads only when their place is on screen

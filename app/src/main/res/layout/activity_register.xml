@@ -1,139 +1,114 @@
-<?xml version="1.0" encoding="utf-8" ?>
-<androidx.constraintlayout.widget.ConstraintLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fitsSystemWindows="true"
     android:background="@color/surface"
->
+    android:orientation="vertical"
+    tools:context=".auth.ui.RegisterActivity">
 
-    <LinearLayout
+    <include
+        android:id="@+id/header"
+        layout="@layout/view_form_header"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="16dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-    >
+        android:layout_height="wrap_content" />
 
-        <TextView
-            android:id="@+id/tvTitle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/register_title"
-            android:textColor="@color/on_surface"
-            android:textAppearance="@style/TextAppearance.Guardian.HeadlineMedium"
-        />
-
-        <TextView
-            android:id="@+id/tvSubtitle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/register_subtitle"
-            android:textColor="@color/on_surface_variant"
-            android:textSize="14sp"
-        />
-
-        <!-- Name Field -->
-        <TextView
-            android:id="@+id/tvNameLabel"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="40dp"
-            android:text="@string/name_label"
-            android:textColor="@color/on_surface"
-            android:textSize="14sp"
-        />
-
-        <com.tambal_ban.core.ui.TambalTextField
-            android:id="@+id/etName"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            app:fieldHint="@string/register_name_hint"
-            app:fieldIcon="@drawable/ic_person"
-        />
-
-        <!-- Email Field -->
-        <TextView
-            android:id="@+id/tvEmailLabel"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/email_label"
-            android:textColor="@color/on_surface"
-            android:textSize="14sp"
-        />
-
-        <com.tambal_ban.core.ui.TambalTextField
-            android:id="@+id/etEmail"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            app:fieldHint="@string/register_email_hint"
-            app:fieldIcon="@drawable/ic_mail"
-            app:fieldVariant="email"
-        />
-
-        <!-- Password Field -->
-        <TextView
-            android:id="@+id/tvPasswordLabel"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/password_label"
-            android:textColor="@color/on_surface"
-            android:textSize="14sp"
-        />
-
-        <com.tambal_ban.core.ui.TambalTextField
-            android:id="@+id/etPassword"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            app:fieldHint="@string/register_password_hint"
-            app:fieldIcon="@drawable/ic_lock"
-            app:fieldVariant="password"
-        />
-
-        <com.tambal_ban.core.ui.TambalButton
-            android:id="@+id/btnRegister"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="32dp"
-            app:btnText="@string/register_button"
-        />
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
 
         <LinearLayout
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:orientation="horizontal"
-            android:layout_gravity="center_horizontal"
-        >
+            android:orientation="vertical"
+            android:paddingHorizontal="20dp"
+            android:paddingVertical="12dp">
+
+            <ImageView
+                android:layout_width="64dp"
+                android:layout_height="64dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_tyre" />
 
             <TextView
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/label_have_account_prompt"
+                android:layout_marginTop="18dp"
+                android:accessibilityHeading="true"
+                android:text="@string/register_title"
+                android:textAppearance="@style/TextAppearance.Guardian.DisplaySmall"
+                android:textColor="@color/on_surface"
+                android:textSize="40sp"
+                tools:targetApi="p" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="@string/register_subtitle"
                 android:textColor="@color/on_surface_variant"
-            />
+                android:textSize="16sp" />
 
-            <TextView
-                android:id="@+id/tvLogin"
+            <com.tambal_ban.core.ui.TambalTextField
+                android:id="@+id/etName"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                app:fieldHint="@string/hint_your_name"
+                app:fieldLabel="@string/label_your_name" />
+
+            <com.tambal_ban.core.ui.TambalTextField
+                android:id="@+id/etEmail"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                app:fieldHint="@string/hint_email_example"
+                app:fieldLabel="@string/label_email"
+                app:fieldVariant="email" />
+
+            <com.tambal_ban.core.ui.TambalTextField
+                android:id="@+id/etPassword"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                app:fieldHint="@string/hint_password"
+                app:fieldLabel="@string/password_label"
+                app:fieldVariant="password" />
+
+            <com.tambal_ban.core.ui.TambalButton
+                android:id="@+id/btnRegister"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                app:btnText="@string/action_register"
+                app:btnVariant="primary" />
+
+            <com.google.android.material.chip.ChipGroup
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/label_login_prompt"
-                android:textColor="@color/accent"
-                android:textStyle="bold"
-            />
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="12dp"
+                app:chipSpacingHorizontal="8dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:minHeight="48dp"
+                    android:text="@string/label_have_account_prompt"
+                    android:textColor="@color/on_surface"
+                    android:textSize="15sp" />
+
+                <TextView
+                    android:id="@+id/tvLogin"
+                    style="@style/Widget.Tambal.TextLink"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/action_login" />
+            </com.google.android.material.chip.ChipGroup>
         </LinearLayout>
+    </ScrollView>
 
-    </LinearLayout>
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+</LinearLayout>

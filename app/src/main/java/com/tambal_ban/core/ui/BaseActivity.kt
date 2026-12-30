@@ -36,7 +36,8 @@ abstract class BaseActivity : AppCompatActivity() {
      */
     protected fun applySafeArea(rootView: android.view.View, bottom: Boolean = true) {
         ViewCompat.setOnApplyWindowInsetsListener(rootView) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            // With the keyboard open its height counts too, so fields and buttons stay above it.
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
             v.updatePadding(
                 left = systemBars.left,
                 top = systemBars.top,

@@ -1,292 +1,410 @@
-<?xml version="1.0" encoding="utf-8" ?>
-<androidx.coordinatorlayout.widget.CoordinatorLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fitsSystemWindows="true"
-    tools:context=".workshop.ui.AddWorkshopActivity"
->
+    android:background="@color/surface"
+    android:orientation="vertical"
+    tools:context=".workshop.ui.AddWorkshopActivity">
 
-    <com.google.android.material.appbar.AppBarLayout
+    <include
+        android:id="@+id/header"
+        layout="@layout/view_form_header"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-    >
+        android:layout_height="wrap_content" />
 
-        <com.google.android.material.appbar.MaterialToolbar
-            android:id="@+id/toolbar"
-            android:layout_width="match_parent"
-            android:layout_height="?attr/actionBarSize"
-            android:background="@color/surface"
-            app:navigationIcon="@drawable/ic_arrow_back"
-            app:navigationIconTint="@color/on_surface"
-            app:title="Tambah Tambal Ban"
-            app:titleCentered="true"
-            app:titleTextColor="@color/on_surface"
-            app:titleTextAppearance="@style/TextAppearance.Guardian.TitleMedium"
-        />
-
-    </com.google.android.material.appbar.AppBarLayout>
-
-    <androidx.core.widget.NestedScrollView
+    <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        app:layout_behavior="@string/appbar_scrolling_view_behavior"
-    >
+        android:layout_height="0dp"
+        android:layout_weight="1">
 
+        <!-- Step 1: the pin stays in the middle, the map moves under it -->
         <LinearLayout
+            android:id="@+id/stepPin"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="16dp"
-        >
+            android:layout_height="match_parent"
+            android:orientation="vertical">
 
-            <!-- Name -->
-            <TextView
-                android:id="@+id/tvNameLabel"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/label_name"
-                android:textColor="@color/on_surface"
-                android:textSize="14sp"
-            />
-
-            <com.tambal_ban.core.ui.TambalTextField
-                android:id="@+id/etName"
+            <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                app:fieldHint="@string/label_name"
-                app:fieldIcon="@drawable/ic_person"
-            />
+                android:layout_height="0dp"
+                android:layout_weight="1">
 
-            <!-- Address -->
-            <TextView
-                android:id="@+id/tvAddressLabel"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="@string/label_address"
-                android:textColor="@color/on_surface"
-                android:textSize="14sp"
-            />
-
-            <com.tambal_ban.core.ui.TambalTextField
-                android:id="@+id/etAddress"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                app:fieldHint="@string/label_address"
-                app:fieldIcon="@drawable/ic_marker_pin"
-            />
-
-            <!-- City -->
-            <TextView
-                android:id="@+id/tvCityLabel"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="@string/label_city"
-                android:textColor="@color/on_surface"
-                android:textSize="14sp"
-            />
-
-            <com.tambal_ban.core.ui.TambalTextField
-                android:id="@+id/etCity"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                app:fieldHint="@string/label_city"
-            />
-
-            <!-- Phone -->
-            <TextView
-                android:id="@+id/tvPhoneLabel"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="@string/label_phone"
-                android:textColor="@color/on_surface"
-                android:textSize="14sp"
-            />
-
-            <com.tambal_ban.core.ui.TambalTextField
-                android:id="@+id/etPhone"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                app:fieldHint="@string/label_phone"
-                app:fieldIcon="@drawable/ic_phone"
-                app:fieldVariant="phone"
-            />
-
-            <!-- Province -->
-            <TextView
-                android:id="@+id/tvProvinceLabel"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="@string/label_province"
-                android:textColor="@color/on_surface"
-                android:textSize="14sp"
-            />
-
-            <com.tambal_ban.core.ui.TambalTextField
-                android:id="@+id/etProvince"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                app:fieldHint="@string/label_province"
-            />
-
-            <!-- Opening Hours -->
-            <TextView
-                android:id="@+id/tvOpeningHoursLabel"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="@string/label_opening_hours"
-                android:textColor="@color/on_surface"
-                android:textSize="14sp"
-            />
-
-            <com.tambal_ban.core.ui.TambalTextField
-                android:id="@+id/etOpeningHours"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                app:fieldHint="@string/hint_opening_hours"
-                app:fieldIcon="@drawable/ic_schedule"
-            />
-
-            <!-- Latitude -->
-            <TextView
-                android:id="@+id/tvLatLabel"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="@string/hint_latitude"
-                android:textColor="@color/on_surface"
-                android:textSize="14sp"
-            />
-
-            <com.tambal_ban.core.ui.TambalTextField
-                android:id="@+id/etLat"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:inputType="numberSigned|numberDecimal"
-                app:fieldHint="@string/hint_latitude"
-            />
-
-            <!-- Longitude -->
-            <TextView
-                android:id="@+id/tvLonLabel"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="@string/hint_longitude"
-                android:textColor="@color/on_surface"
-                android:textSize="14sp"
-            />
-
-            <com.tambal_ban.core.ui.TambalTextField
-                android:id="@+id/etLon"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:inputType="numberSigned|numberDecimal"
-                app:fieldHint="@string/hint_longitude"
-            />
-
-            <!-- Current Location Button -->
-            <com.tambal_ban.core.ui.TambalButton
-                android:id="@+id/btnCurrentLocation"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                app:btnText="Lokasi Saat Ini"
-                app:btnVariant="outlined"
-                app:btnIcon="@drawable/ic_my_location"
-            />
-
-            <!-- Photo Section -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:text="@string/label_photo_optional"
-                android:textColor="@color/on_surface_variant"
-                android:textSize="14sp"
-            />
-
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardAddPhoto"
-                android:layout_width="match_parent"
-                android:layout_height="160dp"
-                android:layout_marginTop="8dp"
-                android:clickable="true"
-                android:focusable="true"
-                app:cardCornerRadius="@dimen/radius_md"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/divider"
-                app:strokeWidth="1dp"
-            >
-
-                <FrameLayout
+                <org.osmdroid.views.MapView
+                    android:id="@+id/map"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                >
+                    android:contentDescription="@string/add_map" />
 
-                    <LinearLayout
-                        android:id="@+id/placeholderPhoto"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="center"
-                        android:gravity="center"
-                        android:orientation="vertical"
-                    >
+                <ImageView
+                    android:layout_width="48dp"
+                    android:layout_height="60dp"
+                    android:layout_gravity="center"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_new_pin"
+                    android:translationY="-28dp" />
 
-                        <ImageView
-                            android:layout_width="32dp"
-                            android:layout_height="32dp"
-                            android:src="@drawable/ic_camera"
-                            app:tint="@color/primary"
-                        />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="bottom|start"
+                    android:layout_marginStart="8dp"
+                    android:layout_marginBottom="28dp"
+                    android:background="@color/surface"
+                    android:paddingHorizontal="6dp"
+                    android:paddingVertical="2dp"
+                    android:text="@string/osm_attribution"
+                    android:textColor="@color/on_surface_variant"
+                    android:textSize="12sp" />
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:text="@string/btn_add_photo"
-                            android:textColor="@color/primary"
-                        />
-                    </LinearLayout>
+                <ImageButton
+                    android:id="@+id/btnMyLocation"
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:layout_gravity="bottom|end"
+                    android:layout_marginEnd="12dp"
+                    android:layout_marginBottom="36dp"
+                    android:background="@drawable/bg_map_button"
+                    android:contentDescription="@string/add_my_location"
+                    android:src="@drawable/ic_my_location"
+                    app:tint="@color/on_surface" />
+            </FrameLayout>
 
-                    <ImageView
-                        android:id="@+id/ivPhotoPreview"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:scaleType="centerCrop"
-                        android:visibility="gone"
-                    />
-
-                </FrameLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- Submit Button -->
-            <com.tambal_ban.core.ui.TambalButton
-                android:id="@+id/btnSubmit"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="32dp"
-                android:layout_marginBottom="16dp"
-                app:btnText="@string/btn_submit"
-            />
+                android:layout_marginTop="-20dp"
+                android:background="@drawable/bg_bottom_sheet"
+                android:backgroundTint="@color/surface"
+                android:orientation="vertical"
+                android:paddingHorizontal="20dp"
+                android:paddingTop="22dp"
+                android:paddingBottom="14dp">
 
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/add_where"
+                    android:textAppearance="@style/TextAppearance.Guardian.HeadlineMedium"
+                    android:textColor="@color/on_surface" />
+
+                <TextView
+                    android:id="@+id/tvPinHint"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:accessibilityLiveRegion="polite"
+                    android:text="@string/add_zoom_in"
+                    android:textColor="@color/on_surface_variant"
+                    android:textSize="15sp" />
+
+                <TextView
+                    android:id="@+id/tvTwin"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:accessibilityLiveRegion="polite"
+                    android:background="@drawable/bg_warning"
+                    android:paddingHorizontal="16dp"
+                    android:paddingVertical="14dp"
+                    android:textColor="@color/warning"
+                    android:textSize="15sp"
+                    android:visibility="gone"
+                    tools:text="JK Wheel sudah tercatat 42 m dari pin. Bengkel yang sama?" />
+            </LinearLayout>
         </LinearLayout>
 
-    </androidx.core.widget.NestedScrollView>
+        <!-- Step 2 -->
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/stepForm"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone">
 
-</androidx.coordinatorlayout.widget.CoordinatorLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="20dp"
+                android:paddingTop="4dp"
+                android:paddingBottom="24dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_tag"
+                    android:gravity="center_vertical"
+                    android:minHeight="52dp"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="14dp">
+
+                    <TextView
+                        android:id="@+id/tvPin"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="12dp"
+                        android:layout_weight="1"
+                        android:textColor="@color/on_surface_variant"
+                        android:textSize="14sp"
+                        tools:text="Pin di sekitar Jalan Radio Dalam, Jakarta Selatan" />
+
+                    <TextView
+                        android:id="@+id/btnChangePin"
+                        style="@style/Widget.Tambal.TextLink"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/add_change_pin" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:layout_marginBottom="6dp"
+                    android:text="@string/label_photo_optional"
+                    android:textColor="@color/on_surface"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:id="@+id/btnPhoto"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_photo_drop"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground"
+                    android:gravity="center_vertical"
+                    android:minHeight="88dp"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="16dp"
+                    android:paddingVertical="12dp">
+
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:id="@+id/ivPhoto"
+                        android:layout_width="84dp"
+                        android:layout_height="72dp"
+                        android:layout_marginEnd="14dp"
+                        android:importantForAccessibility="no"
+                        android:scaleType="centerCrop"
+                        android:visibility="gone"
+                        app:shapeAppearanceOverlay="@style/ShapeAppearance.Tambal.Thumb" />
+
+                    <ImageView
+                        android:id="@+id/ivCamera"
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
+                        android:layout_marginEnd="14dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_camera"
+                        app:tint="@color/on_surface" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/tvPhoto"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/add_photo"
+                            android:textColor="@color/on_surface"
+                            android:textSize="16sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="@string/add_photo_tip"
+                            android:textColor="@color/on_surface_variant"
+                            android:textSize="14sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <com.tambal_ban.core.ui.TambalTextField
+                    android:id="@+id/etName"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    app:fieldHint="@string/add_name_hint"
+                    app:fieldLabel="@string/add_name" />
+
+                <com.tambal_ban.core.ui.TambalTextField
+                    android:id="@+id/etAddress"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    app:fieldHint="@string/add_address_hint"
+                    app:fieldLabel="@string/add_address" />
+
+                <com.tambal_ban.core.ui.TambalTextField
+                    android:id="@+id/etPhone"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    app:fieldHint="@string/hint_phone_example"
+                    app:fieldLabel="@string/add_phone"
+                    app:fieldVariant="phone" />
+
+                <CheckBox
+                    android:id="@+id/cbWhatsapp"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/touch_target_min"
+                    android:text="@string/suggest_is_whatsapp"
+                    android:textSize="15sp" />
+
+                <com.tambal_ban.core.ui.TambalTextField
+                    android:id="@+id/etHours"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    app:fieldHint="@string/add_hours_hint"
+                    app:fieldLabel="@string/add_hours" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:text="@string/suggest_services"
+                    android:textColor="@color/on_surface"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <GridLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:columnCount="2">
+
+                    <CheckBox
+                        android:id="@+id/cbMotorcycle"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_columnWeight="1"
+                        android:minHeight="@dimen/touch_target_min"
+                        android:text="@string/service_motorcycle"
+                        android:textSize="15sp" />
+                    <CheckBox
+                        android:id="@+id/cbCar"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_columnWeight="1"
+                        android:minHeight="@dimen/touch_target_min"
+                        android:text="@string/service_car"
+                        android:textSize="15sp" />
+                    <CheckBox
+                        android:id="@+id/cbTruck"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_columnWeight="1"
+                        android:minHeight="@dimen/touch_target_min"
+                        android:text="@string/service_truck"
+                        android:textSize="15sp" />
+                    <CheckBox
+                        android:id="@+id/cbTubeless"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_columnWeight="1"
+                        android:minHeight="@dimen/touch_target_min"
+                        android:text="@string/service_tubeless"
+                        android:textSize="15sp" />
+                    <CheckBox
+                        android:id="@+id/cbVulcanizer"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_columnWeight="1"
+                        android:minHeight="@dimen/touch_target_min"
+                        android:text="@string/service_vulcanizer"
+                        android:textSize="15sp" />
+                    <CheckBox
+                        android:id="@+id/cbBalancing"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_columnWeight="1"
+                        android:minHeight="@dimen/touch_target_min"
+                        android:text="@string/service_balancing"
+                        android:textSize="15sp" />
+                    <CheckBox
+                        android:id="@+id/cbSpooring"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_columnWeight="1"
+                        android:minHeight="@dimen/touch_target_min"
+                        android:text="@string/service_spooring"
+                        android:textSize="15sp" />
+                    <CheckBox
+                        android:id="@+id/cbRoadside"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_columnWeight="1"
+                        android:minHeight="@dimen/touch_target_min"
+                        android:text="@string/service_roadside"
+                        android:textSize="15sp" />
+                </GridLayout>
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
+    </FrameLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="2dp"
+        android:background="@color/nav_line" />
+
+    <LinearLayout
+        android:id="@+id/pinActions"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingHorizontal="20dp"
+        android:paddingVertical="10dp">
+
+        <com.tambal_ban.core.ui.TambalButton
+            android:id="@+id/btnSame"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1"
+            android:visibility="gone"
+            app:btnText="@string/add_same"
+            app:btnVariant="outlined" />
+
+        <com.tambal_ban.core.ui.TambalButton
+            android:id="@+id/btnNext"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            app:btnText="@string/add_next"
+            app:btnVariant="primary" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/formActions"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="20dp"
+        android:paddingVertical="10dp"
+        android:visibility="gone">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:gravity="center"
+            android:text="@string/add_reviewed"
+            android:textColor="@color/on_surface_variant"
+            android:textSize="13sp" />
+
+        <com.tambal_ban.core.ui.TambalButton
+            android:id="@+id/btnSubmit"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:btnText="@string/add_send"
+            app:btnVariant="primary" />
+    </LinearLayout>
+
+</LinearLayout>

@@ -35,10 +35,14 @@ class ProfileRepository(
             }
         }
 
+    /** The server empties every field that is not sent, so what is there now goes along with [updates]. */
     suspend fun updateProfile(updates: Map<String, String>): Result<Profile> =
         withContext(Dispatchers.IO) {
             try {
-                val response = apiService.updateProfile(updates)
+                val now = getProfile().getOrElse { return@withContext Result.failure(it) }
+                val kept = listOf("username" to now.username, "full_name" to now.fullName, "phone" to now.phone, "avatar_url" to now.avatarUrl)
+                    .mapNotNull { (key, value) -> value?.let { key to it } }.toMap()
+                val response = apiService.updateProfile(kept + updates)
                 if (response.isSuccessful && response.body() != null) {
                     Result.success(response.body()!!)
                 } else {

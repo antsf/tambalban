@@ -3,6 +3,8 @@ package com.tambal_ban.auth.data
 import com.tambal_ban.core.network.TambalBanApiService
 import com.tambal_ban.core.utils.AuthPrefs
 import io.mockk.coEvery
+import org.junit.Assert.assertEquals
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
@@ -51,12 +53,12 @@ class AuthRepositoryTest {
     @Test
     fun `login error response returns failure`() = runTest {
         coEvery { service.login(any()) } returns Response.error(
-            400, "".toResponseBody("application/json".toMediaType())
+            400, """{"error":"Email/password salah"}""".toResponseBody("application/json".toMediaType())
         )
 
         val result = repository.login("test@example.com", "wrong")
 
-        assertTrue(result.isFailure)
+        assertEquals("Email/password salah", result.exceptionOrNull()?.message)
     }
 
     @Test
@@ -78,6 +80,7 @@ class AuthRepositoryTest {
 
         assertTrue(result.isSuccess)
         assertNotNull(result.getOrNull())
+        coVerify { service.updateProfile(mapOf("full_name" to "Test User")) }
         verify { authPrefs.saveAccessToken("tok456") }
         verify { authPrefs.saveEmail("test@example.com") }
     }
