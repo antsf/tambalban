@@ -36,35 +36,13 @@
             app:elevation="0dp"
             app:liftOnScroll="false">
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:paddingHorizontal="20dp"
-                android:paddingTop="18dp"
-                android:paddingBottom="2dp"
-                app:layout_scrollFlags="scroll">
-
-                <TextView
-                    android:id="@+id/tvTitle"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:accessibilityHeading="true"
-                    android:text="@string/list_title"
-                    android:textAppearance="@style/TextAppearance.Guardian.DisplaySmall"
-                    android:textColor="@color/on_surface"
-                    tools:targetApi="p" />
-
-                <TextView
-                    android:id="@+id/tvSubtitle"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:accessibilityLiveRegion="polite"
-                    android:textColor="@color/on_surface_variant"
-                    android:textSize="15sp"
-                    tools:text="413 bengkel, dari yang terdekat." />
-            </LinearLayout>
+            <!-- Not seen: tells TalkBack when the results change -->
+            <TextView
+                android:id="@+id/tvResultCount"
+                android:layout_width="1dp"
+                android:layout_height="1dp"
+                android:accessibilityLiveRegion="polite"
+                android:textColor="@android:color/transparent" />
 
             <include
                 android:id="@+id/searchField"
@@ -74,6 +52,30 @@
                 android:layout_marginHorizontal="20dp"
                 android:layout_marginVertical="12dp" />
         </com.google.android.material.appbar.AppBarLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnAdd"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|end"
+            android:layout_margin="16dp"
+            android:contentDescription="@string/action_add_workshop"
+            android:elevation="6dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minHeight="52dp"
+            android:paddingStart="16dp"
+            android:paddingEnd="20dp"
+            android:text="@string/action_add_short"
+            android:textColor="@color/on_primary"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            app:backgroundTint="@color/primary"
+            app:cornerRadius="26dp"
+            app:icon="@drawable/ic_add"
+            app:iconTint="@color/on_primary"
+            app:strokeColor="@color/surface"
+            app:strokeWidth="2dp" />
     </androidx.coordinatorlayout.widget.CoordinatorLayout>
 
     <include layout="@layout/view_bottom_nav" />

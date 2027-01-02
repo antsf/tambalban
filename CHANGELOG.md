@@ -9,11 +9,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- *Kelola akun*: a screen of its own for signing out, editing the account and deleting it
+
 ### Changed
+- The tab and list screen are called *Tambal ban*; the heading and result count are gone, and adding a
+  workshop is a *Tambah* button that stays clear of ads
+- Profil: identity card first, then suggestions, then the *Pengaturan* and *Dukung aplikasi* groups
+- *Edit profil* is now *Edit akun*, asks before discarding unsaved changes, and stays open after a new photo
+- Masuk and Daftar akun without the tyre icon; form fields are at least 56dp tall
 - The banner ad sits at the top of Peta and Daftar, in a row of its own that keeps its height while the ad loads
 - The ad inside the list is one compact row (about 72dp) instead of a card with a full-width button
 
 ### Fixed
+- The *Tema gelap* switch showed *off* after changing the theme
+- A new profile photo no longer closes Edit akun and loses the name or phone being typed
 - Opening Daftar no longer leaves the Peta banner without pause and clean-up: each screen owns its banner
 
 ---

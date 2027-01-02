@@ -33,7 +33,7 @@ class WorkshopListActivityTest {
     }
 
     @Test
-    fun title_visible() {
-        onView(withId(R.id.tvTitle)).check(matches(isDisplayed()))
+    fun addButton_visible() {
+        onView(withId(R.id.btnAdd)).check(matches(isDisplayed()))
     }
 }

@@ -5,7 +5,6 @@ import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.action.ViewActions.scrollTo
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
-import androidx.test.espresso.matcher.ViewMatchers.isEnabled
 import androidx.test.espresso.matcher.ViewMatchers.isNotClickable
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
@@ -28,7 +27,7 @@ class ProfileActivityTest {
     fun profileScreen_keyViewsVisible() {
         onView(withId(R.id.tvProfileName)).check(matches(isDisplayed()))
         onView(withId(R.id.tvProfileEmail)).check(matches(isDisplayed()))
-        onView(withId(R.id.btnEditProfile)).check(matches(isDisplayed()))
+        onView(withId(R.id.btnAccount)).check(matches(isDisplayed()))
     }
 
     @Test
@@ -37,24 +36,10 @@ class ProfileActivityTest {
     }
 
     @Test
-    fun editProfileButton_isEnabled() {
-        onView(withId(R.id.btnEditProfile)).check(matches(isEnabled()))
-    }
-
-    @Test
-    fun logoutButton_visible() {
-        onView(withId(R.id.btnLogout)).perform(scrollTo()).check(matches(isDisplayed()))
-    }
-
-    @Test
-    fun privacyAndDeleteAccount_visible() {
+    fun menuRows_visible() {
         onView(withId(R.id.btnPrivacy)).perform(scrollTo()).check(matches(isDisplayed()))
-        onView(withId(R.id.btnDeleteAccount)).perform(scrollTo()).check(matches(isDisplayed()))
-    }
-
-    @Test
-    fun addWorkshopButton_visible() {
-        onView(withId(R.id.btnAddWorkshop)).check(matches(isDisplayed()))
+        onView(withId(R.id.btnRateUs)).perform(scrollTo()).check(matches(isDisplayed()))
+        onView(withId(R.id.btnShareApp)).perform(scrollTo()).check(matches(isDisplayed()))
     }
 
     @Test
@@ -71,8 +56,8 @@ class ProfileActivityTest {
     }
 
     @Test
-    fun editProfileButton_click_navigatesToEditProfile() {
-        onView(withId(R.id.btnEditProfile)).perform(click())
-        onView(withId(R.id.etFullName)).check(matches(isDisplayed()))
+    fun identityCard_click_opensAccount() {
+        onView(withId(R.id.btnAccount)).perform(click())
+        onView(withId(R.id.btnEditAccount)).check(matches(isDisplayed()))
     }
 }

@@ -85,7 +85,16 @@
     <string name="label_have_account_prompt">Sudah punya akun?</string>
 
     <!-- Profile Screen -->
-    <string name="action_edit_profile">Edit profil</string>
+    <string name="title_account">Kelola akun</string>
+    <string name="action_edit_account">Edit akun</string>
+    <string name="edit_account_note">Foto, nama, dan telepon</string>
+    <string name="delete_account_note">Dilanjutkan di browser</string>
+    <string name="action_change_photo">Ubah foto</string>
+    <string name="email_read_only">Email tidak bisa diubah.</string>
+    <string name="dialog_discard_title">Buang perubahan?</string>
+    <string name="dialog_discard_message">Perubahan yang belum disimpan akan hilang.</string>
+    <string name="section_settings">Pengaturan</string>
+    <string name="section_support">Dukung aplikasi</string>
     <string name="setting_dark_mode">Tema gelap</string>
     <string name="action_rate_app">Beri rating</string>
     <string name="action_share_app">Bagikan aplikasi</string>
@@ -126,7 +135,7 @@
     <string name="action_detail">Detail</string>
     <string name="action_my_location">Kembali ke posisi saya</string>
     <string name="nav_map">Peta</string>
-    <string name="nav_list">Daftar</string>
+    <string name="nav_list">Tambal ban</string>
     <string name="search_hint">Nama, alamat, atau kota</string>
     <string name="search_hint_example">Cari %1$s</string>
     <string name="search_clear">Hapus teks</string>
@@ -239,13 +248,12 @@
     <string name="service_roadside">Servis panggilan</string>
 
     <!-- Daftar -->
-    <string name="list_title">Daftar bengkel</string>
     <string name="list_loading">Sedang memuat…</string>
     <string name="list_count">%1$d bengkel.</string>
     <string name="list_count_nearest">%1$d bengkel, dari yang terdekat.</string>
     <string name="filter_phone">Bisa ditelepon</string>
     <string name="filter_hours">Ada jam buka</string>
-    <string name="list_missing">Ada yang belum tercatat?</string>
+    <string name="action_add_short">Tambah</string>
     <string name="action_add_workshop">Tambah bengkel</string>
     <string name="data_credit">Data: kontributor TambalBan dan © OpenStreetMap (ODbL). Jarak garis lurus.</string>
 

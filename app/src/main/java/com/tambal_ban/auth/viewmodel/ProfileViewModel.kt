@@ -99,8 +99,7 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
         viewModelScope.launch {
             val result = profileRepository.updateProfile(mapOf("avatar_url" to path))
             if (result.isSuccess) {
-                _isUpdateSuccess.value = true
-                getProfile()
+                getProfile() // the screen stays open: only Simpan finishes it
             } else {
                 _error.value = result.exceptionOrNull()?.message
             }

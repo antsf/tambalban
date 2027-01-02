@@ -6,6 +6,7 @@ import android.view.View
 import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.ConcatAdapter
+import com.google.android.gms.ads.nativead.NativeAdView
 import com.tambal_ban.R
 import com.tambal_ban.TambalBanApp
 import com.tambal_ban.auth.ui.LoginActivity
@@ -60,11 +61,26 @@ class WorkshopListActivity : BaseActivity() {
         filters.chipHours.setOnCheckedChangeListener { _, checked -> viewModel.onlyWithHours = checked }
 
         footer = ViewListFooterBinding.inflate(layoutInflater, binding.rvWorkshops, false)
-        footer.btnAdd.setOnClickListener {
+        binding.btnAdd.setOnClickListener {
             val loggedIn = (application as TambalBanApp).authRepository.isLoggedIn()
             startActivity(Intent(this, if (loggedIn) AddWorkshopActivity::class.java else LoginActivity::class.java))
         }
         binding.rvWorkshops.adapter = ConcatAdapter(SingleViewAdapter(filters.root), adapter, SingleViewAdapter(footer.root))
+        keepAddButtonOffAds()
+    }
+
+    /** Before each frame, so that it follows scrolling as well as an ad arriving. */
+    private fun keepAddButtonOffAds() {
+        val gap = (8 * resources.displayMetrics.density).toInt()
+        binding.rvWorkshops.viewTreeObserver.addOnPreDrawListener {
+            val list = binding.rvWorkshops
+            val ads = (0 until list.childCount).map(list::getChildAt)
+                .filter { it is NativeAdView && it.height > 0 }
+                .map { list.top + it.top to list.top + it.bottom }
+            val lift = -fabLift(binding.btnAdd.top, binding.btnAdd.bottom, ads, gap).toFloat()
+            if (binding.btnAdd.translationY != lift) binding.btnAdd.translationY = lift
+            true
+        }
     }
 
     private fun setupObservers() {
@@ -83,8 +99,8 @@ class WorkshopListActivity : BaseActivity() {
         val workshops = viewModel.workshops.value.orEmpty()
         footer.shimmerView.visibility = if (loading) View.VISIBLE else View.GONE
         footer.tvEmpty.visibility = if (!loading && workshops.isEmpty()) View.VISIBLE else View.GONE
-        footer.groupAdd.visibility = if (loading) View.GONE else View.VISIBLE
-        binding.tvSubtitle.text = when {
+        footer.groupCredit.visibility = if (loading) View.GONE else View.VISIBLE
+        binding.tvResultCount.text = when {
             loading -> getString(R.string.list_loading)
             workshops.any { it.distance != null } -> getString(R.string.list_count_nearest, workshops.size)
             else -> getString(R.string.list_count, workshops.size)

@@ -79,6 +79,7 @@
         <!-- Workshop List Activity -->
         <activity
             android:name=".workshop.ui.WorkshopListActivity"
+            android:label="@string/nav_list"
             android:exported="false"
             android:parentActivityName=".map.ui.MainActivity"
             android:theme="@style/Theme.TambalBan" />
@@ -101,7 +102,14 @@
             android:theme="@style/Theme.TambalBan" />
 
         <activity
+            android:name=".auth.ui.AccountActivity"
+            android:label="@string/title_account"
+            android:exported="false"
+            android:theme="@style/Theme.TambalBan" />
+
+        <activity
             android:name=".auth.ui.EditProfileActivity"
+            android:label="@string/action_edit_account"
             android:exported="false"
             android:theme="@style/Theme.TambalBan" />
 
