@@ -94,7 +94,7 @@ class MainActivity : com.tambal_ban.core.ui.BaseActivity() {
 
         // Load banner ad
         val adMobManager = (application as com.tambal_ban.TambalBanApp).adMobManager
-        adMobManager.loadBannerAd(binding.adContainer)
+        adMobManager.loadBannerAd(this, binding.adContainer)
     }
 
     private fun setupSearch() {
@@ -340,9 +340,8 @@ class MainActivity : com.tambal_ban.core.ui.BaseActivity() {
         super.onResume()
         binding.mapView.onResume()
         val app = application as com.tambal_ban.TambalBanApp
-        app.adMobManager.resumeBannerAd()
         app.inAppUpdateManager.checkForUpdate(this)
     }
-    override fun onPause() { super.onPause(); binding.mapView.onPause(); (application as com.tambal_ban.TambalBanApp).adMobManager.pauseBannerAd() }
-    override fun onDestroy() { super.onDestroy(); viewModel.stopLocationUpdates(); (application as com.tambal_ban.TambalBanApp).adMobManager.destroyBannerAd() }
+    override fun onPause() { super.onPause(); binding.mapView.onPause() }
+    override fun onDestroy() { super.onDestroy(); viewModel.stopLocationUpdates() }
 }

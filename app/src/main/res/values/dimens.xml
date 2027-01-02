@@ -11,6 +11,7 @@
     <dimen name="radius_full">48dp</dimen>
     
     <dimen name="touch_target_min">56dp</dimen>
+    <dimen name="ad_banner_row">62dp</dimen> <!-- 320x50 banner and 6dp on each side -->
     <dimen name="spacing_md">24dp</dimen> <!-- 1.5rem for list items -->
     
     <!-- Elevation -->

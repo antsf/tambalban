@@ -8,6 +8,12 @@
     android:orientation="vertical"
     tools:context=".workshop.ui.WorkshopListActivity">
 
+    <FrameLayout
+        android:id="@+id/adContainer"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/ad_banner_row"
+        android:background="@color/surface_container_low" />
+
     <androidx.coordinatorlayout.widget.CoordinatorLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -69,12 +75,6 @@
                 android:layout_marginVertical="12dp" />
         </com.google.android.material.appbar.AppBarLayout>
     </androidx.coordinatorlayout.widget.CoordinatorLayout>
-
-    <FrameLayout
-        android:id="@+id/adContainer"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:visibility="gone" />
 
     <include layout="@layout/view_bottom_nav" />
 

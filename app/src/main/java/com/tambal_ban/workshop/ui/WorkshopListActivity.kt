@@ -41,7 +41,7 @@ class WorkshopListActivity : BaseActivity() {
         binding.searchField.setup(this, onTextChanged = viewModel::onSearchTextChanged, onSearch = viewModel::searchWorkshops)
 
         if (savedInstanceState == null) viewModel.fetchAllWorkshops()
-        adMobManager.loadBannerAd(binding.adContainer)
+        adMobManager.loadBannerAd(this, binding.adContainer)
     }
 
     private fun setupList() {
@@ -91,19 +91,8 @@ class WorkshopListActivity : BaseActivity() {
         }
     }
 
-    override fun onResume() {
-        super.onResume()
-        adMobManager.resumeBannerAd()
-    }
-
-    override fun onPause() {
-        super.onPause()
-        adMobManager.pauseBannerAd()
-    }
-
     override fun onDestroy() {
         super.onDestroy()
         adapter.destroyNativeAds()
-        adMobManager.destroyBannerAd()
     }
 }
