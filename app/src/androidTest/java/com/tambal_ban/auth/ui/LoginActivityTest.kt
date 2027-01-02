@@ -32,6 +32,11 @@ class LoginActivityTest {
     }
 
     @Test
+    fun forgotPasswordLink_visible() {
+        onView(withId(R.id.tvForgot)).check(matches(isDisplayed()))
+    }
+
+    @Test
     fun loginButton_visibleAndEnabled() {
         onView(withId(R.id.btnLogin)).check(matches(isEnabled()))
     }

@@ -27,6 +27,7 @@ class AuthRepository(
                     val authResponse = response.body()!!
                     authPrefs.saveAccessToken(authResponse.token)
                     authPrefs.saveUserId(authResponse.user.id)
+                    CrashlyticsHelper.setUserId(authResponse.user.id)
                     authResponse.user.email?.let { authPrefs.saveEmail(it) }
                     Result.success(authResponse)
                 } else {
@@ -46,6 +47,7 @@ class AuthRepository(
                     val authResponse = response.body()!!
                     authPrefs.saveAccessToken(authResponse.token)
                     authPrefs.saveUserId(authResponse.user.id)
+                    CrashlyticsHelper.setUserId(authResponse.user.id)
                     authPrefs.saveEmail(authResponse.user.email ?: email)
                     // Signing up takes no name. Without it the account still works, and Edit profil can set it.
                     if (name.isNotBlank()) runCatching { apiService.updateProfile(mapOf("full_name" to name)) }
@@ -68,6 +70,7 @@ class AuthRepository(
             CrashlyticsHelper.logNonFatal(e, "logout failed")
         } finally {
             authPrefs.clear()
+            CrashlyticsHelper.clearUserId()
         }
     }
 
