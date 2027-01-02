@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+---
+
+## [2.1.0] — 2027-01-02
+
 ### Added
 - *Lupa kata sandi?* on Masuk opens the reset page in the browser
 - *Kelola akun*: a screen of its own for signing out, editing the account and deleting it
