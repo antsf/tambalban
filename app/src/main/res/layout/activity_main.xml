@@ -10,6 +10,12 @@
     tools:context=".map.ui.MainActivity"
 >
 
+    <FrameLayout
+        android:id="@+id/adContainer"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/ad_banner_row"
+        android:background="@color/surface_container_low" />
+
 <androidx.coordinatorlayout.widget.CoordinatorLayout
     android:layout_width="match_parent"
     android:layout_height="0dp"
@@ -162,14 +168,6 @@
                 />
 
             </FrameLayout>
-
-            <!-- Banner Ad Container -->
-            <FrameLayout
-                android:id="@+id/adContainer"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:visibility="gone"
-            />
 
         </LinearLayout>
 

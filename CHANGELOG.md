@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- The banner ad sits at the top of Peta and Daftar, in a row of its own that keeps its height while the ad loads
+- The ad inside the list is one compact row (about 72dp) instead of a card with a full-width button
+
+### Fixed
+- Opening Daftar no longer leaves the Peta banner without pause and clean-up: each screen owns its banner
+
 ---
 
 ## [2.0.0] — 2026-12-30
