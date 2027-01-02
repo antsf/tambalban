@@ -8,7 +8,7 @@
     android:orientation="horizontal"
     android:paddingStart="12dp"
     android:paddingTop="12dp"
-    android:paddingEnd="20dp"
+    android:paddingEnd="12dp"
     android:paddingBottom="12dp">
 
     <ImageButton
@@ -40,5 +40,16 @@
         android:textSize="14sp"
         android:textStyle="bold"
         tools:text="1 dari 2" />
+
+    <!-- Only Kelola akun uses it: sign out -->
+    <ImageButton
+        android:id="@+id/btnAction"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:background="@drawable/bg_danger_button"
+        android:contentDescription="@string/dialog_logout_title"
+        android:src="@drawable/ic_logout"
+        android:visibility="gone"
+        app:tint="@color/error" />
 
 </LinearLayout>

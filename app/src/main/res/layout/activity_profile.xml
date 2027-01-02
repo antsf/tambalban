@@ -22,38 +22,24 @@
             android:paddingBottom="16dp">
 
             <LinearLayout
+                android:id="@+id/btnAccount"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="20dp"
+                android:layout_marginBottom="24dp"
+                android:background="@drawable/bg_identity_card"
+                android:clickable="true"
+                android:focusable="true"
                 android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:orientation="horizontal"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="20dp">
 
-                <FrameLayout
+                <include
                     android:id="@+id/avatarView"
-                    android:layout_width="56dp"
-                    android:layout_height="56dp"
-                    android:layout_marginEnd="16dp"
-                    android:importantForAccessibility="noHideDescendants">
-
-                    <TextView
-                        android:id="@+id/tvInitial"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:background="@drawable/bg_avatar"
-                        android:gravity="center"
-                        android:textAppearance="@style/TextAppearance.Guardian.TitleMedium"
-                        android:textColor="@color/ink"
-                        android:textSize="20dp"
-                        tools:ignore="SpUsage"
-                        tools:text="N" />
-
-                    <com.google.android.material.imageview.ShapeableImageView
-                        android:id="@+id/ivAvatar"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:scaleType="centerCrop"
-                        app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Full" />
-                </FrameLayout>
+                    layout="@layout/view_initial_avatar"
+                    android:layout_width="72dp"
+                    android:layout_height="72dp"
+                    android:layout_marginEnd="16dp" />
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -69,24 +55,42 @@
                         android:text="@string/title_profile"
                         android:textAppearance="@style/TextAppearance.Guardian.TitleLarge"
                         android:textColor="@color/on_surface"
+                        android:textSize="30sp"
                         tools:targetApi="p" />
 
                     <TextView
                         android:id="@+id/tvProfileEmail"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
+                        android:layout_marginTop="3dp"
                         android:textColor="@color/on_surface_variant"
-                        android:textSize="14sp"
+                        android:textSize="15sp"
                         tools:text="nama@contoh.com" />
+
+                    <TextView
+                        android:id="@+id/tvManage"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="5dp"
+                        android:text="@string/title_account"
+                        android:textColor="@color/on_surface"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
                 </LinearLayout>
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_chevron_right"
+                    app:tint="@color/on_surface_variant" />
             </LinearLayout>
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="20dp"
-                android:background="@drawable/bg_map_button"
+                android:background="@drawable/bg_group"
                 android:orientation="vertical"
                 android:paddingHorizontal="16dp"
                 android:paddingVertical="8dp">
@@ -106,6 +110,7 @@
                         android:text="@string/my_changes"
                         android:textAppearance="@style/TextAppearance.Guardian.HeadlineMedium"
                         android:textColor="@color/on_surface"
+                        android:textSize="24sp"
                         tools:targetApi="p" />
 
                     <TextView
@@ -133,64 +138,72 @@
                     android:orientation="vertical" />
             </LinearLayout>
 
-            <include
-                android:id="@+id/btnAddWorkshop"
-                layout="@layout/item_profile_row"
+            <TextView
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:accessibilityHeading="true"
+                android:text="@string/section_settings"
+                android:textColor="@color/on_surface_variant"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                tools:targetApi="p" />
 
-            <include
-                android:id="@+id/btnEditProfile"
-                layout="@layout/item_profile_row"
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="20dp"
+                android:background="@drawable/bg_group"
+                android:orientation="vertical"
+                android:paddingHorizontal="16dp">
 
-            <include
-                android:id="@+id/btnThemeToggle"
-                layout="@layout/item_profile_row"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
+                <include
+                    android:id="@+id/btnThemeToggle"
+                    layout="@layout/item_profile_row"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+                <include
+                    android:id="@+id/btnPrivacy"
+                    layout="@layout/item_profile_row"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
 
-            <include
-                android:id="@+id/btnRateUs"
-                layout="@layout/item_profile_row"
+            <TextView
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:accessibilityHeading="true"
+                android:text="@string/section_support"
+                android:textColor="@color/on_surface_variant"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                tools:targetApi="p" />
 
-            <include
-                android:id="@+id/btnShareApp"
-                layout="@layout/item_profile_row"
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="20dp"
+                android:background="@drawable/bg_group"
+                android:orientation="vertical"
+                android:paddingHorizontal="16dp">
 
-            <include
-                android:id="@+id/btnPrivacy"
-                layout="@layout/item_profile_row"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
-
-            <include
-                android:id="@+id/btnLogout"
-                layout="@layout/item_profile_row"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
-
-            <include
-                android:id="@+id/btnDeleteAccount"
-                layout="@layout/item_profile_row"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="@color/divider" />
+                <include
+                    android:id="@+id/btnRateUs"
+                    layout="@layout/item_profile_row"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+                <include
+                    android:id="@+id/btnShareApp"
+                    layout="@layout/item_profile_row"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
 
             <TextView
                 android:id="@+id/tvAppVersion"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
                 android:textColor="@color/on_surface_variant"
                 android:textSize="12sp"
                 tools:text="Tambal Ban Online versi 1.1.0 (10)" />

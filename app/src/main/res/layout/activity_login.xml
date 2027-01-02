@@ -26,16 +26,10 @@
             android:paddingHorizontal="20dp"
             android:paddingVertical="12dp">
 
-            <ImageView
-                android:layout_width="64dp"
-                android:layout_height="64dp"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_tyre" />
-
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
+                android:layout_marginTop="12dp"
                 android:accessibilityHeading="true"
                 android:text="@string/title_login"
                 android:textAppearance="@style/TextAppearance.Guardian.DisplaySmall"

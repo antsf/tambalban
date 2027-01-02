@@ -10,6 +10,7 @@
     android:orientation="vertical">
 
     <View
+        android:id="@+id/rowDivider"
         android:layout_width="match_parent"
         android:layout_height="1dp"
         android:background="@color/divider" />
@@ -30,16 +31,31 @@
             app:tint="@color/on_surface"
             tools:src="@drawable/ic_add" />
 
-        <TextView
-            android:id="@+id/tvLabel"
+        <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="14dp"
             android:layout_weight="1"
-            android:textColor="@color/on_surface"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            tools:text="@string/action_add_workshop" />
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvLabel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="@color/on_surface"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                tools:text="@string/action_add_workshop" />
+
+            <TextView
+                android:id="@+id/tvRowNote"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textColor="@color/on_surface_variant"
+                android:textSize="13sp"
+                android:visibility="gone" />
+        </LinearLayout>
 
         <androidx.appcompat.widget.SwitchCompat
             android:id="@+id/rowSwitch"
@@ -48,6 +64,7 @@
             android:clickable="false"
             android:focusable="false"
             android:importantForAccessibility="no"
+            android:saveEnabled="false"
             android:visibility="gone" />
 
         <ImageView

@@ -31,8 +31,16 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
-                app:avatarSize="80dp"
+                app:avatarSize="96dp"
                 app:showEditButton="true" />
+
+            <TextView
+                android:id="@+id/btnChangePhoto"
+                style="@style/Widget.Tambal.TextLink"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:text="@string/action_change_photo" />
 
             <com.tambal_ban.core.ui.TambalTextField
                 android:id="@+id/etFullName"
@@ -51,6 +59,14 @@
                 app:fieldLabel="@string/label_email"
                 app:fieldVariant="email" />
 
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/email_read_only"
+                android:textColor="@color/on_surface_variant"
+                android:textSize="13sp" />
+
             <com.tambal_ban.core.ui.TambalTextField
                 android:id="@+id/etPhone"
                 android:layout_width="match_parent"
@@ -59,16 +75,16 @@
                 app:fieldHint="@string/hint_phone_example"
                 app:fieldLabel="@string/suggest_phone"
                 app:fieldVariant="phone" />
+
+            <com.tambal_ban.core.ui.TambalButton
+                android:id="@+id/btnSave"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                app:btnText="@string/action_save"
+                app:btnVariant="primary" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
-    <com.tambal_ban.core.ui.TambalButton
-        android:id="@+id/btnSave"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="20dp"
-        android:layout_marginVertical="10dp"
-        app:btnText="@string/action_save"
-        app:btnVariant="primary" />
 
 </LinearLayout>

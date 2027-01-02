@@ -9,13 +9,13 @@ import androidx.lifecycle.lifecycleScope
 import com.tambal_ban.workshop.ui.SuggestChangeActivity
 import kotlinx.coroutines.launch
 import android.content.res.ColorStateList
+import android.graphics.Paint
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatDelegate
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import coil.load
 import com.tambal_ban.BuildConfig
 import com.tambal_ban.R
 import com.tambal_ban.TambalBanApp
@@ -28,7 +28,6 @@ import com.tambal_ban.workshop.data.OwnChange
 import androidx.core.view.ViewCompat
 import com.tambal_ban.auth.viewmodel.ProfileViewModel
 import androidx.core.net.toUri
-import com.tambal_ban.workshop.ui.AddWorkshopActivity
 
 /**
  * US2: Profile Activity displaying user information.
@@ -53,10 +52,7 @@ class ProfileActivity : com.tambal_ban.core.ui.BaseActivity() {
             getString(R.string.app_version, getString(R.string.app_name), BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE)
 
         // Pre-fill email from local storage immediately
-        viewModel.userEmail?.let {
-            binding.tvProfileEmail.text = it
-            showInitial(it)
-        }
+        viewModel.userEmail?.let { show(null, it, null) }
     }
 
     override fun onResume() {
@@ -68,14 +64,7 @@ class ProfileActivity : com.tambal_ban.core.ui.BaseActivity() {
 
     private fun setupObservers() {
         viewModel.profile.observe(this) { profile ->
-            if (profile != null) {
-                val name = profile.fullName?.trim().orEmpty()
-                val email = profile.email ?: viewModel.userEmail.orEmpty()
-                binding.tvProfileName.text = name.ifEmpty { getString(R.string.title_profile) }
-                binding.tvProfileEmail.text = email
-                showInitial(name.ifEmpty { email })
-                binding.ivAvatar.load(profile.avatarUrl?.takeIf { it.isNotEmpty() }) // the initial shows through until then
-            }
+            if (profile != null) show(profile.fullName, profile.email ?: viewModel.userEmail.orEmpty(), profile.avatarUrl)
         }
 
         viewModel.error.observe(this) { error ->
@@ -83,20 +72,10 @@ class ProfileActivity : com.tambal_ban.core.ui.BaseActivity() {
                 Toast.makeText(this, error, Toast.LENGTH_SHORT).show()
             }
         }
-
-        viewModel.isLoggedOut.observe(this) { isLoggedOut ->
-            if (isLoggedOut) {
-                val intent = Intent(this, com.tambal_ban.map.ui.MainActivity::class.java)
-                intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-                startActivity(intent)
-                finish()
-            }
-        }
     }
 
-    private fun showInitial(from: String) {
-        binding.tvInitial.text = from.take(1).uppercase()
-    }
+    private fun show(name: String?, email: String, photo: String?) =
+        showPerson(name, email, photo, binding.tvProfileName, binding.tvProfileEmail, binding.avatarView)
 
     /** The newest two; "Lihat semua" has the rest, and the reasons. */
     private fun loadChanges() {
@@ -149,10 +128,6 @@ class ProfileActivity : com.tambal_ban.core.ui.BaseActivity() {
     }
 
     private fun setupRows() {
-        binding.btnAddWorkshop.ivIcon.setImageResource(R.drawable.ic_add)
-        binding.btnAddWorkshop.tvLabel.setText(R.string.action_add_workshop)
-        binding.btnEditProfile.ivIcon.setImageResource(R.drawable.ic_person)
-        binding.btnEditProfile.tvLabel.setText(R.string.action_edit_profile)
         binding.btnThemeToggle.ivIcon.setImageResource(R.drawable.ic_dark_mode)
         binding.btnThemeToggle.tvLabel.setText(R.string.setting_dark_mode)
         binding.btnRateUs.ivIcon.setImageResource(R.drawable.ic_star)
@@ -161,11 +136,10 @@ class ProfileActivity : com.tambal_ban.core.ui.BaseActivity() {
         binding.btnShareApp.tvLabel.setText(R.string.action_share_app)
         binding.btnPrivacy.ivIcon.setImageResource(R.drawable.ic_shield)
         binding.btnPrivacy.tvLabel.setText(R.string.action_privacy)
-        binding.btnDeleteAccount.ivIcon.setImageResource(R.drawable.ic_delete)
-        binding.btnDeleteAccount.tvLabel.setText(R.string.action_delete_account)
-        binding.btnLogout.ivIcon.setImageResource(R.drawable.ic_logout)
-        binding.btnLogout.tvLabel.setText(R.string.dialog_logout_title)
-        binding.btnLogout.ivChevron.visibility = View.GONE
+        binding.tvManage.paintFlags = binding.tvManage.paintFlags or Paint.UNDERLINE_TEXT_FLAG
+        // The first row of a group needs no line above it
+        binding.btnThemeToggle.rowDivider.visibility = View.GONE
+        binding.btnRateUs.rowDivider.visibility = View.GONE
         binding.btnThemeToggle.ivChevron.visibility = View.GONE
         binding.btnThemeToggle.rowSwitch.visibility = View.VISIBLE
         binding.btnThemeToggle.rowSwitch.isChecked = isNight()
@@ -173,15 +147,7 @@ class ProfileActivity : com.tambal_ban.core.ui.BaseActivity() {
     }
 
     private fun setupListeners() {
-        binding.btnEditProfile.root.setOnClickListener {
-            val intent = Intent(this, EditProfileActivity::class.java)
-            startActivity(intent)
-        }
-
-        binding.btnAddWorkshop.root.setOnClickListener {
-            val intent = Intent(this, AddWorkshopActivity::class.java)
-            startActivity(intent)
-        }
+        binding.btnAccount.setOnClickListener { startActivity(Intent(this, AccountActivity::class.java)) }
 
         binding.btnRateUs.root.setOnClickListener {
             openPlayStore()
@@ -193,19 +159,6 @@ class ProfileActivity : com.tambal_ban.core.ui.BaseActivity() {
         }
 
         binding.btnPrivacy.root.setOnClickListener { IntentUtils.openWeb(this, getString(R.string.url_privacy)) }
-        binding.btnDeleteAccount.root.setOnClickListener { IntentUtils.openWeb(this, getString(R.string.url_delete_account)) }
-
-        binding.btnLogout.root.setOnClickListener {
-            MaterialAlertDialogBuilder(this)
-                .setTitle(getString(R.string.dialog_logout_title))
-                .setMessage(getString(R.string.dialog_logout_message))
-                .setPositiveButton(getString(R.string.dialog_confirm)) { _, _ ->
-                    AnalyticsHelper.logEvent("logout")
-                    viewModel.logout()
-                }
-                .setNegativeButton(getString(R.string.dialog_cancel), null)
-                .show()
-        }
 
         binding.btnThemeToggle.root.setOnClickListener {
             val prefs = (application as TambalBanApp).authPrefs
