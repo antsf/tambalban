@@ -124,6 +124,8 @@ class MainActivity : com.tambal_ban.core.ui.BaseActivity() {
             this,
             onTextChanged = { query ->
                 viewModel.onSearchTextChanged(query)
+                // Emptying the field brings the nearby list back, so Back has no search to restore
+                if (query.isEmpty()) appliedQuery = ""
                 showSearchRows()
             },
             onSearch = { query ->
@@ -399,6 +401,7 @@ class MainActivity : com.tambal_ban.core.ui.BaseActivity() {
                 }
             }
         }
+        showDetail(null) // draws the sheet before any list arrives
     }
 
     private fun updateSheetTitle(workshops: List<Workshop>) {
@@ -458,9 +461,9 @@ class MainActivity : com.tambal_ban.core.ui.BaseActivity() {
             binding.rvWorkshopsNearby.visibility = View.VISIBLE
             binding.viewEmptyState.root.visibility = View.GONE
         }
-        binding.viewEmptyState.tvEmptyMessage.setText(
-            if (viewModel.workshops.value == null) R.string.map_waiting_location else R.string.empty_no_workshop
-        )
+        val waiting = viewModel.workshops.value == null
+        binding.viewEmptyState.tvEmptyMessage.setText(if (waiting) R.string.map_waiting_location else R.string.empty_no_workshop)
+        binding.viewEmptyState.tvEmptyHint.visibility = if (waiting) View.GONE else View.VISIBLE
     }
 
     private fun checkLocationPermission() {

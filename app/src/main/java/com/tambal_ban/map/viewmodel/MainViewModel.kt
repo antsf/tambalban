@@ -51,11 +51,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private var loaded: List<Workshop> = emptyList()
     var onlyWithPhone = false
         set(value) {
+            if (field == value) return
             field = value
             publish(loaded)
         }
     var onlyWithHours = false
         set(value) {
+            if (field == value) return
             field = value
             publish(loaded)
         }
