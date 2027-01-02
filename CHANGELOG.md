@@ -9,30 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-### Added
-- *Lupa kata sandi?* on Masuk opens the reset page in the browser
-- *Kelola akun*: a screen of its own for signing out, editing the account and deleting it
-
-### Changed
-- The tab and list screen are called *Tambal ban*; the heading and result count are gone, and adding a
-  workshop is a *Tambah* button that stays clear of ads
-- Profil: identity card first, then suggestions, then the *Pengaturan* and *Dukung aplikasi* groups
-- *Edit profil* is now *Edit akun*, asks before discarding unsaved changes, and stays open after a new photo
-- Masuk and Daftar akun without the tyre icon; form fields are at least 56dp tall
-- The banner ad sits at the top of Peta and Daftar, in a row of its own that keeps its height while the ad loads
-- The ad inside the list is one compact row (about 72dp) instead of a card with a full-width button
-
-### Fixed
-- Crash reports carry the account id from sign-in, and no longer after signing out
-- The *Tema gelap* switch showed *off* after changing the theme
-- A new profile photo no longer closes Edit akun and loses the name or phone being typed
-- Opening Daftar no longer leaves the Peta banner without pause and clean-up: each screen owns its banner
-
 ---
 
-## [2.0.0] — 2026-12-30
+## [2.0.0] — 2027-01-03
 
 ### Added
+- Peta works like Google Maps: a sheet with three stops that cannot be dismissed, the picked workshop's summary inside it, filter chips, a round search field that opens a full search page (recent and nearby), and a my-location button that is always there
+- *Lupa kata sandi?* on Masuk opens the reset page in the browser
+- *Kelola akun*: a screen of its own for signing out, editing the account and deleting it
 - Profil links to the privacy policy and to the page for deleting the account
 - App version at the end of the Profil screen
 - *Usulkan perubahan* on a workshop's page: update its data, move a wrong pin, or report it closed or
@@ -42,6 +26,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - AdMob native ads in WorkshopListActivity: injected every 5 workshop items, memory-safe destroy in onDestroy
 
 ### Changed
+- The tab and list screen are called *Tambal ban*; the heading and result count are gone, and adding a
+  workshop is a *Tambah* button that stays clear of ads
+- Profil: identity card first, then suggestions, then the *Pengaturan* and *Dukung aplikasi* groups
+- *Edit profil* is now *Edit akun*, asks before discarding unsaved changes, and stays open after a new photo
+- Masuk and Daftar akun without the tyre icon; form fields are at least 56dp tall
+- The banner ad sits at the top of Peta and Daftar, in a row of its own that keeps its height while the ad loads
+- The ad inside the list is one compact row (about 72dp) instead of a card with a full-width button
 - Tambah bengkel in two steps: put the pin on the map, then the details. It asks whether a workshop within 100 m is the
   same one, takes services and WhatsApp, and only the name is required
 - Masuk, Daftar akun, Profil and Edit profil follow the new look; Profil shows the latest suggestions and their status
@@ -74,6 +65,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   review. Review deletion is now admin-only via the service role.
 
 ### Fixed
+- The bottom navigation no longer rides up above the keyboard
+- Crash reports carry the account id from sign-in, and no longer after signing out
+- The *Tema gelap* switch showed *off* after changing the theme
+- A new profile photo no longer closes Edit akun and loses the name or phone being typed
+- Opening Daftar no longer leaves the Peta banner without pause and clean-up: each screen owns its banner
 - A new workshop that failed to send was reported as added, and the form was lost
 - A new workshop without a chosen location was placed in the middle of Jakarta
 - Photos over 5 MB or in HEIC are converted before upload instead of being refused

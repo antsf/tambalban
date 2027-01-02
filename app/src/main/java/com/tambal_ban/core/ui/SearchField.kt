@@ -18,7 +18,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /** The search field of Peta and Daftar. [onSearch] runs when the user sends the search from the keyboard. */
-fun ViewSearchOverlayBinding.setup(activity: ComponentActivity, onTextChanged: (String) -> Unit, onSearch: (String) -> Unit) {
+fun ViewSearchOverlayBinding.setup(activity: ComponentActivity, onTextChanged: (String) -> Unit, onSearch: (String) -> Unit, onFocused: () -> Unit = {}) {
     etSearch.doAfterTextChanged { text ->
         btnClearSearch.visibility = if (text.isNullOrEmpty()) View.INVISIBLE else View.VISIBLE
         onTextChanged(text?.toString().orEmpty())
@@ -30,6 +30,7 @@ fun ViewSearchOverlayBinding.setup(activity: ComponentActivity, onTextChanged: (
     etSearch.setOnFocusChangeListener { _, focused ->
         searchCard.strokeWidth = activity.dp(if (focused) 4 else 2)
         searchCard.strokeColor = activity.getColor(if (focused) R.color.accent else R.color.outline)
+        if (focused) onFocused()
     }
     etSearch.setOnEditorActionListener { view, actionId, _ ->
         if (actionId != EditorInfo.IME_ACTION_SEARCH) return@setOnEditorActionListener false

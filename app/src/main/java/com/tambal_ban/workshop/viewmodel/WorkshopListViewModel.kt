@@ -9,6 +9,7 @@ import com.tambal_ban.TambalBanApp
 import com.tambal_ban.core.location.LocationService
 import com.tambal_ban.core.utils.GeoUtils
 import com.tambal_ban.workshop.data.Workshop
+import com.tambal_ban.workshop.data.matching
 import com.tambal_ban.workshop.data.WorkshopRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -84,8 +85,6 @@ class WorkshopListViewModel(application: Application) : AndroidViewModel(applica
     }
 
     private fun showMatches() {
-        _workshops.value = loaded.filter {
-            (!onlyWithPhone || !it.phone.isNullOrBlank()) && (!onlyWithHours || !it.openingHours.isNullOrBlank())
-        }
+        _workshops.value = loaded.matching(onlyWithPhone, onlyWithHours)
     }
 }

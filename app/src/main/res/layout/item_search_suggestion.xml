@@ -8,6 +8,7 @@
     android:padding="16dp">
 
     <ImageView
+        android:id="@+id/ivSuggestionIcon"
         android:layout_width="20dp"
         android:layout_height="20dp"
         android:layout_marginTop="2dp"

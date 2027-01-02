@@ -1,8 +1,6 @@
 package com.tambal_ban.map.ui
 
-import android.graphics.Color
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
@@ -14,16 +12,8 @@ import com.tambal_ban.core.ui.show
 
 class NearbyWorkshopAdapter(
     private val onSelect: (Workshop) -> Unit,
-    private val onRoute: (Workshop) -> Unit,
-    private val onDetail: (Workshop) -> Unit
+    private val onRoute: (Workshop) -> Unit
 ) : ListAdapter<Workshop, NearbyWorkshopAdapter.ViewHolder>(WorkshopDiffCallback()) {
-
-    var selectedId: String? = null
-        set(value) {
-            val changed = listOf(field, value)
-            field = value
-            currentList.forEachIndexed { index, workshop -> if (workshop.id in changed) notifyItemChanged(index) }
-        }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         val binding = ItemWorkshopNearbyBinding.inflate(
@@ -40,20 +30,11 @@ class NearbyWorkshopAdapter(
         RecyclerView.ViewHolder(binding.root) {
 
         fun bind(workshop: Workshop) {
-            val selected = workshop.id == selectedId
             binding.apply {
-                root.isSelected = selected
-                root.setBackgroundColor(if (selected) root.context.getColor(R.color.row_selected) else Color.TRANSPARENT)
                 root.setOnClickListener { onSelect(workshop) }
-
                 tvName.text = workshop.name
                 distancePlate.show(workshop.distance)
-
-                btnRoute.visibility = if (selected) View.GONE else View.VISIBLE
-                selectedActions.visibility = if (selected) View.VISIBLE else View.GONE
                 btnRoute.setOnClickListener { onRoute(workshop) }
-                btnRouteSelected.setOnClickListener { onRoute(workshop) }
-                btnDetail.setOnClickListener { onDetail(workshop) }
             }
         }
     }

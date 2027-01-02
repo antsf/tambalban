@@ -20,12 +20,17 @@
             android:layout_height="match_parent"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingStart="14dp"
+            android:paddingStart="2dp"
         >
 
-            <ImageView
-                android:layout_width="24dp"
-                android:layout_height="24dp"
+            <ImageButton
+                android:id="@+id/btnSearchIcon"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:clickable="false"
+                android:focusable="false"
+                android:importantForAccessibility="no"
                 android:src="@drawable/ic_search"
                 app:tint="@color/on_surface"
             />
@@ -34,7 +39,6 @@
                 android:id="@+id/etSearch"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
-                android:layout_marginStart="12dp"
                 android:layout_weight="1"
                 android:background="@null"
                 android:hint="@string/search_hint"

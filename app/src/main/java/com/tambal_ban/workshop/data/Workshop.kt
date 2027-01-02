@@ -28,3 +28,8 @@ data class Workshop(
     @kotlinx.serialization.Transient
     var distance: Double? = null
 )
+
+/** The *Bisa ditelepon* and *Ada jam buka* filters of Peta and Daftar. */
+fun List<Workshop>.matching(withPhone: Boolean, withHours: Boolean): List<Workshop> = filter {
+    (!withPhone || !it.phone.isNullOrBlank()) && (!withHours || !it.openingHours.isNullOrBlank())
+}

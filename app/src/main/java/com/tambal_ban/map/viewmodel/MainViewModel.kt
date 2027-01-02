@@ -11,6 +11,7 @@ import androidx.lifecycle.viewModelScope
 import com.tambal_ban.TambalBanApp
 import com.tambal_ban.workshop.data.Workshop
 import com.tambal_ban.workshop.data.WorkshopRepository
+import com.tambal_ban.workshop.data.matching
 import com.tambal_ban.core.location.LocationService
 import com.tambal_ban.core.utils.Constants
 import com.tambal_ban.core.utils.GeoUtils
@@ -46,6 +47,32 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _searchSuggestions = MutableLiveData<List<Workshop>>()
     val searchSuggestions: LiveData<List<Workshop>> = _searchSuggestions
+
+    private var loaded: List<Workshop> = emptyList()
+    var onlyWithPhone = false
+        set(value) {
+            if (field == value) return
+            field = value
+            publish(loaded)
+        }
+    var onlyWithHours = false
+        set(value) {
+            if (field == value) return
+            field = value
+            publish(loaded)
+        }
+
+    private fun publish(list: List<Workshop>) {
+        loaded = list
+        _workshops.value = list.matching(onlyWithPhone, onlyWithHours)
+    }
+
+    /** What was last found around the user, for the search page. */
+    var nearby: List<Workshop> = emptyList()
+        private set
+
+    /** Distances from where the user is now, for a workshop kept from earlier. */
+    fun withDistance(workshop: Workshop): Workshop = workshop.also(::addDistance)
 
     /** True while [workshops] holds search results instead of what is nearby. */
     var isSearchResult = false
@@ -91,7 +118,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun onLocationUpdated(location: Location?) {
         _userLocation.value = location
         // Fetch workshops when location is updated if the workshop list is empty
-        if (!isSearchResult && _workshops.value.isNullOrEmpty()) {
+        if (!isSearchResult && loaded.isEmpty()) {
             location?.let {
                 fetchNearbyWorkshops(it.latitude, it.longitude)
             }
@@ -110,7 +137,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     radiusKm * 10000, 
                     getApplication()
                 )
-                _workshops.value = list
+                nearby = list
+                publish(list)
             } catch (e: Exception) {
                 _error.value = e.message
             } finally {
@@ -135,7 +163,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             _isLoading.value = true
             _error.value = null
             try {
-                _workshops.value = repository.searchWorkshops(query, getApplication()).onEach(::addDistance)
+                publish(repository.searchWorkshops(query, getApplication()).onEach(::addDistance))
             } catch (e: Exception) {
                 _error.value = e.message
             } finally {
@@ -148,7 +176,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun showWorkshop(workshop: Workshop) {
         isSearchResult = true
         _error.value = null
-        _workshops.value = listOf(workshop.also(::addDistance))
+        publish(listOf(workshop.also(::addDistance)))
     }
 
     private fun addDistance(workshop: Workshop) {

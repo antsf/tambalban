@@ -7,14 +7,22 @@
     android:layout_height="match_parent"
     android:background="@color/surface"
     android:orientation="vertical"
+    android:focusableInTouchMode="true"
     tools:context=".map.ui.MainActivity"
 >
 
+    <!-- Wrapper, so the search page can hide the banner whatever state the ad is in -->
     <FrameLayout
-        android:id="@+id/adContainer"
+        android:id="@+id/adSlot"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/ad_banner_row"
-        android:background="@color/surface_container_low" />
+        android:layout_height="wrap_content">
+
+        <FrameLayout
+            android:id="@+id/adContainer"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/ad_banner_row"
+            android:background="@color/surface_container_low" />
+    </FrameLayout>
 
 <androidx.coordinatorlayout.widget.CoordinatorLayout
     android:layout_width="match_parent"
@@ -29,39 +37,55 @@
         android:layout_height="match_parent"
     />
 
-    <!-- T015: Search Overlay -->
-    <include
-        android:id="@+id/searchOverlay"
-        layout="@layout/view_search_overlay"
+    <!-- Floats over the map and over the sheet -->
+    <LinearLayout
+        android:id="@+id/topBar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_margin="12dp"
-    />
+        android:elevation="13dp"
+        android:orientation="vertical">
+
+        <include
+            android:id="@+id/searchOverlay"
+            layout="@layout/view_search_overlay"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="12dp"
+            android:layout_marginTop="12dp" />
+
+        <include
+            android:id="@+id/filters"
+            layout="@layout/view_list_filters"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" />
+    </LinearLayout>
 
     <!-- T012: Interactive Bottom Sheet -->
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/bottomSheet"
         style="@style/Home.BottomSheet"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="match_parent"
         app:cardElevation="12dp"
         app:strokeWidth="0dp"
         app:cardPreventCornerOverlap="false"
         app:behavior_draggable="true"
-        app:behavior_hideable="true"
-        app:behavior_peekHeight="0dp"
-        app:behavior_fitToContents="true"
+        app:behavior_hideable="false"
+        app:behavior_peekHeight="72dp"
+        app:behavior_fitToContents="false"
         app:layout_behavior="com.google.android.material.bottomsheet.BottomSheetBehavior"
     >
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:orientation="vertical"
         >
 
-            <!-- Sticky Header Part -->
+            <!-- Sticky Header Part: all that shows when the sheet is at its lowest -->
             <LinearLayout
+                android:id="@+id/sheetHeader"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
@@ -82,7 +106,7 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:baselineAligned="true"
+                    android:gravity="center_vertical"
                     android:orientation="horizontal"
                 >
 
@@ -109,14 +133,33 @@
                         android:textSize="13sp"
                     />
 
+                    <ImageButton
+                        android:id="@+id/btnCloseDetail"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/action_close"
+                        android:src="@drawable/ic_close"
+                        android:visibility="gone"
+                        app:tint="@color/on_surface"
+                    />
+
                 </LinearLayout>
             </LinearLayout>
 
             <!-- Scrolling Content -->
             <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="0dp"
+                android:layout_weight="1"
             >
+
+                <include
+                    android:id="@+id/viewDetail"
+                    layout="@layout/view_map_detail"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:visibility="gone" />
 
                 <!-- Skeleton Loading -->
                 <com.facebook.shimmer.ShimmerFrameLayout
@@ -146,7 +189,7 @@
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/rvWorkshopsNearby"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_height="match_parent"
                     android:clipToPadding="false"
                     android:paddingBottom="24dp"
                     android:nestedScrollingEnabled="true"
@@ -183,15 +226,14 @@
         android:contentDescription="@string/action_my_location"
         android:src="@drawable/ic_my_location"
         android:translationY="-42dp"
-        android:visibility="gone"
         app:layout_anchor="@id/bottomSheet"
         app:layout_anchorGravity="top|end"
         app:tint="@color/on_surface"
-        tools:visibility="visible"
     />
 
     <!-- Required by the OpenStreetMap license -->
     <TextView
+        android:id="@+id/tvAttribution"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="8dp"
