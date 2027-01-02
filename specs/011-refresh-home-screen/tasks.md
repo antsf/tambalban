@@ -1,5 +1,7 @@
 # Tasks: Refresh Home Screen Design
 
+> **Status 2027-01-02:** selesai; pencarian kini lewat `/api/v2`, bukan Supabase.
+
 **Input**: Design documents from `/specs/011-refresh-home-screen/`
 **Prerequisites**: [plan.md](/specs/011-refresh-home-screen/plan.md), [spec.md](/specs/011-refresh-home-screen/spec.md), [research.md](/specs/011-refresh-home-screen/research.md), [data-model.md](/specs/011-refresh-home-screen/data-model.md)
 
@@ -98,11 +100,11 @@
 
 **Goal**: Type-to-suggest overlay under the search bar
 
-- [ ] T020 [US4] Add `ilike` search method to `SupabaseService.kt` and `WorkshopRepository.kt`
-- [ ] T021 [US4] Implement debounced search pipeline in `MainViewModel.kt` (Flow + debounce)
-- [ ] T022 [US4] Add `RecyclerView` for suggestions in `view_search_overlay.xml`
-- [ ] T023 [US4] Create `SearchSuggestionAdapter.kt` and bind to `MainActivity.kt`
-- [ ] T024 [US4] Implement "Snap to Marker" logic on suggestion click in `MainActivity.kt`
+- [x] T020 [US4] Add `ilike` search method to `SupabaseService.kt` and `WorkshopRepository.kt`
+- [x] T021 [US4] Implement debounced search pipeline in `MainViewModel.kt` (Flow + debounce)
+- [x] T022 [US4] Add `RecyclerView` for suggestions in `view_search_overlay.xml`
+- [x] T023 [US4] Create `SearchSuggestionAdapter.kt` and bind to `MainActivity.kt`
+- [x] T024 [US4] Implement "Snap to Marker" logic on suggestion click in `MainActivity.kt`
 
 ## Dependencies & Execution Order
 

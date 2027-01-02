@@ -1,5 +1,7 @@
 # Tasks: Refresh Login Screen Design
 
+> **Status 2027-01-02:** digantikan desain "papan ban"; daftar ini tidak dikerjakan lagi dan dibiarkan tidak dicentang. Lupa kata sandi (T014-T015) dikerjakan terpisah di PR #42.
+
 **Input**: Design documents from `specs/010-refresh-login-screen/`
 **Prerequisites**: plan.md (required), spec.md (required for user stories), research.md, data-model.md
 
