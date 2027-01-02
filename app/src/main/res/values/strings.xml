@@ -134,6 +134,9 @@
     <string name="osm_attribution" translatable="false">© OpenStreetMap</string>
     <string name="action_route">Rute</string>
     <string name="action_detail">Detail</string>
+    <string name="search_recent">Terakhir dicari</string>
+    <string name="search_clear_recent">Hapus</string>
+    <string name="search_nearby">Terdekat</string>
     <string name="action_full_detail">Detail lengkap</string>
     <string name="action_call_short">Telepon</string>
     <string name="map_waiting_location">Nyalakan lokasi, atau cari nama tempat.</string>

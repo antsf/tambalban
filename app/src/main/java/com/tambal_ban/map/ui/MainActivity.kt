@@ -9,18 +9,15 @@ import android.graphics.Rect
 import android.os.Bundle
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewGroup
+import androidx.core.view.ViewCompat
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
-import androidx.lifecycle.lifecycleScope
-import coil.load
 import com.google.android.material.bottomsheet.BottomSheetBehavior
-import com.tambal_ban.auth.ui.LoginActivity
-import com.tambal_ban.auth.ui.ProfileActivity
 import com.tambal_ban.core.ui.show
 import com.tambal_ban.core.utils.AnalyticsHelper
-import kotlinx.coroutines.launch
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.core.content.ContextCompat
@@ -58,6 +55,12 @@ class MainActivity : com.tambal_ban.core.ui.BaseActivity() {
     private lateinit var suggestionAdapter: SearchSuggestionAdapter
     private var hasCenteredOnUser = false
     private var selected: Workshop? = null
+    private var searching = false
+    private var appliedQuery = ""
+    private val history by lazy { SearchHistory(this) }
+    private val backInSearch = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() = cancelSearch()
+    }
     private val sheet by lazy { BottomSheetBehavior.from(binding.bottomSheet) }
 
     private val backInSheet = object : OnBackPressedCallback(false) {
@@ -93,9 +96,8 @@ class MainActivity : com.tambal_ban.core.ui.BaseActivity() {
 
         setupMap()
         setupBottomSheet()
-        setupSearch()
+        setupSearch() // after the sheet, so Back leaves the search first
         setupFilters()
-        setupAccountButton()
         setupObservers()
         checkLocationPermission()
         
@@ -117,30 +119,132 @@ class MainActivity : com.tambal_ban.core.ui.BaseActivity() {
     }
 
     private fun setupSearch() {
-        binding.searchOverlay.setup(
+        val field = binding.searchOverlay
+        field.setup(
             this,
             onTextChanged = { query ->
                 viewModel.onSearchTextChanged(query)
-                if (query.isEmpty()) binding.searchOverlay.suggestionsCard.visibility = View.GONE
+                showSearchRows()
             },
             onSearch = { query ->
-                binding.searchOverlay.suggestionsCard.visibility = View.GONE
+                appliedQuery = query
+                closeSearch()
                 viewModel.searchWorkshops(query)
+            },
+            onFocused = ::openSearch
+        )
+        field.searchCard.radius = dp(28).toFloat()
+        field.btnSearchIcon.setOnClickListener { cancelSearch() }
+        field.btnSearchIcon.isClickable = false
+        // A page, not a card floating over the map
+        field.suggestionsCard.cardElevation = 0f
+        field.suggestionsCard.setCardBackgroundColor(getColor(R.color.surface))
+        onBackPressedDispatcher.addCallback(this, backInSearch)
+
+        suggestionAdapter = SearchSuggestionAdapter(
+            onSuggestionClick = { workshop ->
+                history.add(workshop)
+                appliedQuery = workshop.name
+                field.etSearch.setText(workshop.name)
+                closeSearch()
+                viewModel.showWorkshop(workshop)
+                showDetail(workshop)
+                binding.mapView.controller.animateTo(GeoPoint(workshop.lat, workshop.lon))
+            },
+            onHeadingAction = {
+                history.clear()
+                showSearchRows()
             }
         )
+        field.rvSuggestions.adapter = suggestionAdapter
+    }
 
-        suggestionAdapter = SearchSuggestionAdapter { workshop ->
-            binding.searchOverlay.etSearch.setText(workshop.name)
-            binding.searchOverlay.etSearch.clearFocus()
-            binding.searchOverlay.suggestionsCard.visibility = View.GONE
-            val imm = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
-            imm.hideSoftInputFromWindow(binding.searchOverlay.etSearch.windowToken, 0)
-            
-            viewModel.showWorkshop(workshop)
-            showDetail(workshop)
+    /** The search page covers the map, the sheet, the banner and the bottom navigation. */
+    private fun openSearch() {
+        if (searching) return
+        searching = true
+        backInSearch.isEnabled = true
+        binding.searchOverlay.btnSearchIcon.apply {
+            setImageResource(R.drawable.ic_arrow_back)
+            contentDescription = getString(R.string.action_back)
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
+            isClickable = true
         }
+        binding.topBar.setBackgroundColor(getColor(R.color.surface))
+        binding.topBar.isClickable = true
+        binding.topBar.layoutParams = binding.topBar.layoutParams.apply { height = ViewGroup.LayoutParams.MATCH_PARENT }
+        binding.searchOverlay.suggestionsCard.visibility = View.VISIBLE
+        setBehindSearch(visible = false)
+        showSearchRows()
+        // Focus can come from the clear button, which does not bring the keyboard up by itself
+        binding.searchOverlay.etSearch.post {
+            getSystemService(InputMethodManager::class.java).showSoftInput(binding.searchOverlay.etSearch, 0)
+        }
+    }
 
-        binding.searchOverlay.rvSuggestions.adapter = suggestionAdapter
+    private fun closeSearch() {
+        if (!searching) return
+        searching = false
+        backInSearch.isEnabled = false
+        binding.searchOverlay.btnSearchIcon.apply {
+            setImageResource(R.drawable.ic_search)
+            contentDescription = null
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            isClickable = false
+        }
+        binding.topBar.background = null
+        binding.topBar.isClickable = false
+        binding.topBar.layoutParams = binding.topBar.layoutParams.apply { height = ViewGroup.LayoutParams.WRAP_CONTENT }
+        binding.searchOverlay.suggestionsCard.visibility = View.GONE
+        binding.searchOverlay.etSearch.clearFocus()
+        getSystemService(InputMethodManager::class.java).hideSoftInputFromWindow(binding.root.windowToken, 0)
+        setBehindSearch(visible = true)
+    }
+
+    /** Leaving without picking anything puts back what the field said before. */
+    private fun cancelSearch() {
+        closeSearch()
+        val field = binding.searchOverlay.etSearch
+        if (field.text.toString() != appliedQuery) field.setText(appliedQuery)
+    }
+
+    private fun setBehindSearch(visible: Boolean) {
+        val visibility = if (visible) View.VISIBLE else View.GONE
+        binding.adSlot.visibility = visibility
+        // INVISIBLE, so a screen reader skips them and the sheet keeps its position
+        binding.bottomSheet.visibility = if (visible) View.VISIBLE else View.INVISIBLE
+        findViewById<View>(R.id.bottomNav).visibility = visibility
+        ViewCompat.requestApplyInsets(binding.root)
+        onSheetMoved()
+    }
+
+    override fun showsBottomNav(): Boolean = !searching
+
+    /** History and what is near before two letters are typed, matches after. */
+    private fun showSearchRows() {
+        if (!searching) return
+        val rows: List<SearchRow> = if (binding.searchOverlay.etSearch.text.length < 2) {
+            val recent = history.all().map(viewModel::withDistance)
+            val near = viewModel.nearby.take(5)
+            buildList<SearchRow> {
+                if (recent.isNotEmpty()) {
+                    add(SearchRow.Heading(getString(R.string.search_recent), getString(R.string.search_clear_recent)))
+                    recent.forEach { add(SearchRow.Place(it, R.drawable.ic_schedule)) }
+                }
+                if (near.isNotEmpty()) {
+                    add(SearchRow.Heading(getString(R.string.search_nearby)))
+                    near.forEach { add(SearchRow.Place(it, R.drawable.ic_marker_pin)) }
+                }
+            }
+        } else {
+            val found = viewModel.searchSuggestions.value
+            when {
+                found == null -> emptyList()
+                found.isEmpty() -> listOf(SearchRow.Heading(getString(R.string.empty_no_workshop)))
+                else -> found.map { SearchRow.Place(viewModel.withDistance(it), R.drawable.ic_search) }
+            }
+        }
+        suggestionAdapter.submitList(rows)
     }
 
     /** Three stops like Google Maps: the title only, half the screen, and up to the search field. It never hides. */
@@ -158,8 +262,6 @@ class MainActivity : com.tambal_ban.core.ui.BaseActivity() {
         binding.sheetHeader.addOnLayoutChangeListener { header, _, _, _, _, _, _, _, _ ->
             header.post { if (sheet.peekHeight != header.height) sheet.peekHeight = header.height }
         }
-        // Its height changes when the suggestions open or close
-        binding.searchOverlay.root.addOnLayoutChangeListener { view, _, _, _, _, _, _, _, _ -> view.post { onSheetMoved() } }
         onBackPressedDispatcher.addCallback(this, backInSheet)
         binding.btnCloseDetail.setOnClickListener { showDetail(null) }
 
@@ -183,13 +285,16 @@ class MainActivity : com.tambal_ban.core.ui.BaseActivity() {
     private fun onSheetMoved() {
         val parent = binding.bottomSheet.parent as View
         // Nearly fully open, the button and the credit would sit on the search field
-        val visibility = if (binding.bottomSheet.top < parent.height * 0.4f) View.INVISIBLE else View.VISIBLE
+        val visibility = if (searching || binding.bottomSheet.top < parent.height * 0.4f) View.INVISIBLE else View.VISIBLE
         binding.fabMyLocation.visibility = visibility
         binding.tvAttribution.visibility = visibility
-        // The chips give way to the search suggestions, and to the sheet once it reaches them
+        // The chips give way to the search page, and to the sheet once it reaches them
         val chipsBottom = binding.searchOverlay.searchCard.height + dp(20) + binding.filters.root.height
-        val covered = binding.searchOverlay.suggestionsCard.visibility == View.VISIBLE || binding.bottomSheet.top < chipsBottom
-        binding.filters.root.visibility = if (covered) View.INVISIBLE else View.VISIBLE
+        binding.filters.root.visibility = when {
+            searching -> View.GONE
+            binding.bottomSheet.top < chipsBottom -> View.INVISIBLE
+            else -> View.VISIBLE
+        }
         backInSheet.isEnabled = selected != null || sheet.state == BottomSheetBehavior.STATE_EXPANDED
     }
 
@@ -237,32 +342,6 @@ class MainActivity : com.tambal_ban.core.ui.BaseActivity() {
         viewModel.onlyWithHours = binding.filters.chipHours.isChecked
     }
 
-    private fun setupAccountButton() {
-        binding.searchOverlay.searchCard.radius = dp(28).toFloat()
-        binding.searchOverlay.btnAccount.visibility = View.VISIBLE
-        binding.searchOverlay.accountAvatar.tvInitial.textSize = 15f
-        binding.searchOverlay.btnAccount.setOnClickListener {
-            val loggedIn = (application as com.tambal_ban.TambalBanApp).authRepository.isLoggedIn()
-            startActivity(Intent(this, if (loggedIn) ProfileActivity::class.java else LoginActivity::class.java))
-        }
-    }
-
-    /** The signed-in person's photo or initial; a person icon otherwise. */
-    private fun showAccount() {
-        val app = application as com.tambal_ban.TambalBanApp
-        val loggedIn = app.authRepository.isLoggedIn()
-        val avatar = binding.searchOverlay.accountAvatar
-        avatar.root.visibility = if (loggedIn) View.VISIBLE else View.GONE
-        binding.searchOverlay.ivAccountIcon.visibility = if (loggedIn) View.GONE else View.VISIBLE
-        if (!loggedIn) return
-        avatar.tvInitial.text = app.authRepository.getUserEmail().orEmpty().take(1).uppercase()
-        lifecycleScope.launch {
-            val profile = app.profileRepository.getProfile().getOrNull() ?: return@launch
-            profile.fullName?.trim()?.takeIf { it.isNotEmpty() }?.let { avatar.tvInitial.text = it.take(1).uppercase() }
-            avatar.ivAvatar.load(profile.avatarUrl?.takeIf { it.isNotEmpty() })
-        }
-    }
-
     private fun setupMap() {
         binding.mapView.apply {
             setTileSource(TileSourceFactory.MAPNIK)
@@ -303,14 +382,7 @@ class MainActivity : com.tambal_ban.core.ui.BaseActivity() {
             updateUIStates()
         }
 
-        viewModel.searchSuggestions.observe(this) { suggestions ->
-            if (suggestions.isNotEmpty() && binding.searchOverlay.etSearch.hasFocus()) {
-                suggestionAdapter.submitList(suggestions)
-                binding.searchOverlay.suggestionsCard.visibility = View.VISIBLE
-            } else {
-                binding.searchOverlay.suggestionsCard.visibility = View.GONE
-            }
-        }
+        viewModel.searchSuggestions.observe(this) { showSearchRows() }
 
         viewModel.isLoading.observe(this) { updateUIStates() }
         viewModel.error.observe(this) { updateUIStates() }
@@ -464,7 +536,6 @@ class MainActivity : com.tambal_ban.core.ui.BaseActivity() {
     override fun onResume() {
         super.onResume()
         binding.mapView.onResume()
-        showAccount()
         val app = application as com.tambal_ban.TambalBanApp
         app.inAppUpdateManager.checkForUpdate(this)
     }

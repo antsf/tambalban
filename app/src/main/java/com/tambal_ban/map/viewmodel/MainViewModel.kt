@@ -65,6 +65,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _workshops.value = list.matching(onlyWithPhone, onlyWithHours)
     }
 
+    /** What was last found around the user, for the search page. */
+    var nearby: List<Workshop> = emptyList()
+        private set
+
+    /** Distances from where the user is now, for a workshop kept from earlier. */
+    fun withDistance(workshop: Workshop): Workshop = workshop.also(::addDistance)
+
     /** True while [workshops] holds search results instead of what is nearby. */
     var isSearchResult = false
         private set
@@ -128,6 +135,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     radiusKm * 10000, 
                     getApplication()
                 )
+                nearby = list
                 publish(list)
             } catch (e: Exception) {
                 _error.value = e.message

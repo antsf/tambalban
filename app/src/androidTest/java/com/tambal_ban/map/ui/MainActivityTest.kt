@@ -25,8 +25,7 @@ class MainActivityTest {
     }
 
     @Test
-    fun accountAndFilters_visible() {
-        onView(withId(R.id.btnAccount)).check(matches(isDisplayed()))
+    fun filters_visible() {
         onView(withId(R.id.chipPhone)).check(matches(isDisplayed()))
     }
 

@@ -52,6 +52,7 @@
 
         <activity
             android:name=".map.ui.MainActivity"
+            android:windowSoftInputMode="adjustResize"
             android:exported="false"
             android:launchMode="singleTop"
             android:theme="@style/Theme.TambalBan">
@@ -79,6 +80,7 @@
         <!-- Workshop List Activity -->
         <activity
             android:name=".workshop.ui.WorkshopListActivity"
+            android:windowSoftInputMode="adjustResize"
             android:label="@string/nav_list"
             android:exported="false"
             android:parentActivityName=".map.ui.MainActivity"

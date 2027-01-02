@@ -20,12 +20,17 @@
             android:layout_height="match_parent"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingStart="14dp"
+            android:paddingStart="2dp"
         >
 
-            <ImageView
-                android:layout_width="24dp"
-                android:layout_height="24dp"
+            <ImageButton
+                android:id="@+id/btnSearchIcon"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:clickable="false"
+                android:focusable="false"
+                android:importantForAccessibility="no"
                 android:src="@drawable/ic_search"
                 app:tint="@color/on_surface"
             />
@@ -34,7 +39,6 @@
                 android:id="@+id/etSearch"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
-                android:layout_marginStart="12dp"
                 android:layout_weight="1"
                 android:background="@null"
                 android:hint="@string/search_hint"
@@ -55,36 +59,6 @@
                 android:src="@drawable/ic_close"
                 android:visibility="invisible"
             />
-
-            <!-- Peta only -->
-            <FrameLayout
-                android:id="@+id/btnAccount"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:layout_marginEnd="4dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:clickable="true"
-                android:contentDescription="@string/title_profile"
-                android:focusable="true"
-                android:visibility="gone">
-
-                <ImageView
-                    android:id="@+id/ivAccountIcon"
-                    android:layout_width="28dp"
-                    android:layout_height="28dp"
-                    android:layout_gravity="center"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_person"
-                    app:tint="@color/on_surface" />
-
-                <include
-                    android:id="@+id/accountAvatar"
-                    layout="@layout/view_initial_avatar"
-                    android:layout_width="34dp"
-                    android:layout_height="34dp"
-                    android:layout_gravity="center"
-                    android:visibility="gone" />
-            </FrameLayout>
 
         </LinearLayout>
 

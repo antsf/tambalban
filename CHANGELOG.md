@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ## [2.0.0] — 2027-01-03
 
 ### Added
-- Peta works like Google Maps: a sheet with three stops that cannot be dismissed, the picked workshop's summary inside it, filter chips, a round search field with the account button, and a my-location button that is always there
+- Peta works like Google Maps: a sheet with three stops that cannot be dismissed, the picked workshop's summary inside it, filter chips, a round search field that opens a full search page (recent and nearby), and a my-location button that is always there
 - *Lupa kata sandi?* on Masuk opens the reset page in the browser
 - *Kelola akun*: a screen of its own for signing out, editing the account and deleting it
 - Profil links to the privacy policy and to the page for deleting the account
@@ -65,6 +65,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   review. Review deletion is now admin-only via the service role.
 
 ### Fixed
+- The bottom navigation no longer rides up above the keyboard
 - Crash reports carry the account id from sign-in, and no longer after signing out
 - The *Tema gelap* switch showed *off* after changing the theme
 - A new profile photo no longer closes Edit akun and loses the name or phone being typed

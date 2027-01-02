@@ -29,6 +29,8 @@ abstract class BaseActivity : AppCompatActivity() {
 
     protected open fun getScreenName(): String = javaClass.simpleName
 
+    protected open fun showsBottomNav(): Boolean = true
+
     /**
      * Apply window insets to the root view to respect Safe Area.
      * Call this in onCreate after setContentView.
@@ -42,8 +44,14 @@ abstract class BaseActivity : AppCompatActivity() {
                 left = systemBars.left,
                 top = systemBars.top,
                 right = systemBars.right,
-                bottom = if (bottom) systemBars.bottom else 0
+                // The bottom navigation pads itself, and steps aside while the keyboard is up
+                bottom = if (bottom || insets.isVisible(WindowInsetsCompat.Type.ime())) systemBars.bottom else 0
             )
+            if (!bottom) {
+                val keyboard = insets.isVisible(WindowInsetsCompat.Type.ime())
+                v.findViewById<android.view.View>(R.id.bottomNav)?.visibility =
+                    if (keyboard || !showsBottomNav()) android.view.View.GONE else android.view.View.VISIBLE
+            }
             insets
         }
     }
