@@ -71,6 +71,12 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Always Google's test ads: tapping real ones while developing breaks AdMob policy
+            buildConfigField("String", "ADMOB_BANNER_AD_UNIT", "\"ca-app-pub-3940256099942544/6300978111\"")
+            buildConfigField("String", "ADMOB_NATIVE_AD_UNIT", "\"ca-app-pub-3940256099942544/2247696110\"")
+            manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
+        }
         release {
             isMinifyEnabled = false
             isShrinkResources = false

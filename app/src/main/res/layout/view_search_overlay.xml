@@ -56,6 +56,36 @@
                 android:visibility="invisible"
             />
 
+            <!-- Peta only -->
+            <FrameLayout
+                android:id="@+id/btnAccount"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginEnd="4dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:contentDescription="@string/title_profile"
+                android:focusable="true"
+                android:visibility="gone">
+
+                <ImageView
+                    android:id="@+id/ivAccountIcon"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:layout_gravity="center"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_person"
+                    app:tint="@color/on_surface" />
+
+                <include
+                    android:id="@+id/accountAvatar"
+                    layout="@layout/view_initial_avatar"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:layout_gravity="center"
+                    android:visibility="gone" />
+            </FrameLayout>
+
         </LinearLayout>
 
     </com.google.android.material.card.MaterialCardView>

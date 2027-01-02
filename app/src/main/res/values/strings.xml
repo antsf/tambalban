@@ -134,6 +134,10 @@
     <string name="osm_attribution" translatable="false">© OpenStreetMap</string>
     <string name="action_route">Rute</string>
     <string name="action_detail">Detail</string>
+    <string name="action_full_detail">Detail lengkap</string>
+    <string name="action_call_short">Telepon</string>
+    <string name="map_waiting_location">Nyalakan lokasi, atau cari nama tempat.</string>
+    <string name="map_location_not_found">Lokasi belum ditemukan. Coba lagi.</string>
     <string name="action_my_location">Kembali ke posisi saya</string>
     <string name="nav_map">Peta</string>
     <string name="nav_list">Tambal ban</string>

@@ -12,6 +12,15 @@ import android.view.View
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
+import androidx.lifecycle.lifecycleScope
+import coil.load
+import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.tambal_ban.auth.ui.LoginActivity
+import com.tambal_ban.auth.ui.ProfileActivity
+import com.tambal_ban.core.ui.show
+import com.tambal_ban.core.utils.AnalyticsHelper
+import kotlinx.coroutines.launch
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.core.content.ContextCompat
@@ -48,6 +57,14 @@ class MainActivity : com.tambal_ban.core.ui.BaseActivity() {
     private lateinit var workshopAdapter: NearbyWorkshopAdapter
     private lateinit var suggestionAdapter: SearchSuggestionAdapter
     private var hasCenteredOnUser = false
+    private var selected: Workshop? = null
+    private val sheet by lazy { BottomSheetBehavior.from(binding.bottomSheet) }
+
+    private val backInSheet = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() {
+            if (selected != null) showDetail(null) else sheet.state = BottomSheetBehavior.STATE_HALF_EXPANDED
+        }
+    }
 
     private val locationPermissionRequest =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { permissions ->
@@ -77,6 +94,8 @@ class MainActivity : com.tambal_ban.core.ui.BaseActivity() {
         setupMap()
         setupBottomSheet()
         setupSearch()
+        setupFilters()
+        setupAccountButton()
         setupObservers()
         checkLocationPermission()
         
@@ -118,29 +137,129 @@ class MainActivity : com.tambal_ban.core.ui.BaseActivity() {
             imm.hideSoftInputFromWindow(binding.searchOverlay.etSearch.windowToken, 0)
             
             viewModel.showWorkshop(workshop)
+            showDetail(workshop)
         }
 
         binding.searchOverlay.rvSuggestions.adapter = suggestionAdapter
     }
 
+    /** Three stops like Google Maps: the title only, half the screen, and up to the search field. It never hides. */
     private fun setupBottomSheet() {
-        val behavior = com.google.android.material.bottomsheet.BottomSheetBehavior.from(binding.bottomSheet)
-        behavior.peekHeight = (resources.displayMetrics.density * 328).toInt()
-        behavior.state = com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_COLLAPSED
+        sheet.halfExpandedRatio = 0.5f
+        sheet.state = BottomSheetBehavior.STATE_HALF_EXPANDED
+        sheet.addBottomSheetCallback(object : BottomSheetBehavior.BottomSheetCallback() {
+            override fun onStateChanged(bottomSheet: View, newState: Int) = onSheetMoved()
+            override fun onSlide(bottomSheet: View, slideOffset: Float) = onSheetMoved()
+        })
+        // Measured, because the header and the floating bar grow with the font size
+        binding.bottomSheet.parent.let { it as View }.addOnLayoutChangeListener { parent, _, _, _, _, _, _, _, _ ->
+            parent.post { fitSheet(parent) }
+        }
+        binding.sheetHeader.addOnLayoutChangeListener { header, _, _, _, _, _, _, _, _ ->
+            header.post { if (sheet.peekHeight != header.height) sheet.peekHeight = header.height }
+        }
+        // Its height changes when the suggestions open or close
+        binding.searchOverlay.root.addOnLayoutChangeListener { view, _, _, _, _, _, _, _, _ -> view.post { onSheetMoved() } }
+        onBackPressedDispatcher.addCallback(this, backInSheet)
+        binding.btnCloseDetail.setOnClickListener { showDetail(null) }
 
-        workshopAdapter = NearbyWorkshopAdapter(
-            onSelect = ::selectWorkshop,
-            onRoute = { IntentUtils.openNavigation(this, it.lat, it.lon, it.name) },
-            onDetail = { workshop ->
-                startActivity(
-                    Intent(this, WorkshopDetailActivity::class.java).putExtra(Constants.EXTRA_WORKSHOP_ID, workshop.id)
-                )
-            }
-        )
-
+        workshopAdapter = NearbyWorkshopAdapter(onSelect = ::selectWorkshop, onRoute = ::route)
         binding.rvWorkshopsNearby.apply {
             layoutManager = androidx.recyclerview.widget.LinearLayoutManager(this@MainActivity)
             adapter = workshopAdapter
+        }
+    }
+
+    /** Fully open, the sheet stops below the search field and covers the filters. */
+    private fun fitSheet(parent: View) {
+        val top = binding.searchOverlay.searchCard.height + dp(20)
+        val height = parent.height - top
+        if (height <= 0 || binding.bottomSheet.layoutParams.height == height) return
+        sheet.expandedOffset = top
+        binding.bottomSheet.layoutParams = binding.bottomSheet.layoutParams.apply { this.height = height }
+        binding.mapView.setMapCenterOffset(0, -parent.height / 6) // between the filters and the half sheet
+    }
+
+    private fun onSheetMoved() {
+        val parent = binding.bottomSheet.parent as View
+        // Nearly fully open, the button and the credit would sit on the search field
+        val visibility = if (binding.bottomSheet.top < parent.height * 0.4f) View.INVISIBLE else View.VISIBLE
+        binding.fabMyLocation.visibility = visibility
+        binding.tvAttribution.visibility = visibility
+        // The chips give way to the search suggestions, and to the sheet once it reaches them
+        val chipsBottom = binding.searchOverlay.searchCard.height + dp(20) + binding.filters.root.height
+        val covered = binding.searchOverlay.suggestionsCard.visibility == View.VISIBLE || binding.bottomSheet.top < chipsBottom
+        binding.filters.root.visibility = if (covered) View.INVISIBLE else View.VISIBLE
+        backInSheet.isEnabled = selected != null || sheet.state == BottomSheetBehavior.STATE_EXPANDED
+    }
+
+    private fun route(workshop: Workshop) {
+        AnalyticsHelper.logEvent("navigate_to_workshop")
+        IntentUtils.openNavigation(this, workshop.lat, workshop.lon, workshop.name)
+    }
+
+    /** Fills the sheet with [workshop], or with the list again when null. */
+    private fun showDetail(workshop: Workshop?) {
+        selected = workshop
+        workshop?.let { picked ->
+            binding.viewDetail.apply {
+                root.scrollTo(0, 0)
+                distancePlate.show(picked.distance)
+                tvInfo.text = listOfNotNull(picked.address, picked.openingHours).filter { it.isNotBlank() }.joinToString("\n")
+                btnRoute.setOnClickListener { route(picked) }
+                val phone = picked.phone?.takeIf { it.isNotBlank() }
+                btnCall.visibility = if (phone == null) View.GONE else View.VISIBLE
+                btnCall.setOnClickListener {
+                    AnalyticsHelper.logEvent("call_workshop")
+                    if (phone != null && !IntentUtils.dialPhoneNumber(this@MainActivity, phone)) {
+                        Toast.makeText(this@MainActivity, R.string.error_phone_unavailable, Toast.LENGTH_SHORT).show()
+                    }
+                }
+                btnDetail.setOnClickListener {
+                    startActivity(
+                        Intent(this@MainActivity, WorkshopDetailActivity::class.java)
+                            .putExtra(Constants.EXTRA_WORKSHOP_ID, picked.id)
+                    )
+                }
+            }
+            if (sheet.state != BottomSheetBehavior.STATE_HALF_EXPANDED) sheet.state = BottomSheetBehavior.STATE_HALF_EXPANDED
+        }
+        updateSheetTitle(viewModel.workshops.value.orEmpty())
+        updateUIStates()
+        renderMarkers()
+        onSheetMoved()
+    }
+
+    private fun setupFilters() {
+        binding.filters.chipPhone.setOnCheckedChangeListener { _, checked -> viewModel.onlyWithPhone = checked }
+        binding.filters.chipHours.setOnCheckedChangeListener { _, checked -> viewModel.onlyWithHours = checked }
+        viewModel.onlyWithPhone = binding.filters.chipPhone.isChecked
+        viewModel.onlyWithHours = binding.filters.chipHours.isChecked
+    }
+
+    private fun setupAccountButton() {
+        binding.searchOverlay.searchCard.radius = dp(28).toFloat()
+        binding.searchOverlay.btnAccount.visibility = View.VISIBLE
+        binding.searchOverlay.accountAvatar.tvInitial.textSize = 15f
+        binding.searchOverlay.btnAccount.setOnClickListener {
+            val loggedIn = (application as com.tambal_ban.TambalBanApp).authRepository.isLoggedIn()
+            startActivity(Intent(this, if (loggedIn) ProfileActivity::class.java else LoginActivity::class.java))
+        }
+    }
+
+    /** The signed-in person's photo or initial; a person icon otherwise. */
+    private fun showAccount() {
+        val app = application as com.tambal_ban.TambalBanApp
+        val loggedIn = app.authRepository.isLoggedIn()
+        val avatar = binding.searchOverlay.accountAvatar
+        avatar.root.visibility = if (loggedIn) View.VISIBLE else View.GONE
+        binding.searchOverlay.ivAccountIcon.visibility = if (loggedIn) View.GONE else View.VISIBLE
+        if (!loggedIn) return
+        avatar.tvInitial.text = app.authRepository.getUserEmail().orEmpty().take(1).uppercase()
+        lifecycleScope.launch {
+            val profile = app.profileRepository.getProfile().getOrNull() ?: return@launch
+            profile.fullName?.trim()?.takeIf { it.isNotEmpty() }?.let { avatar.tvInitial.text = it.take(1).uppercase() }
+            avatar.ivAvatar.load(profile.avatarUrl?.takeIf { it.isNotEmpty() })
         }
     }
 
@@ -149,7 +268,6 @@ class MainActivity : com.tambal_ban.core.ui.BaseActivity() {
             setTileSource(TileSourceFactory.MAPNIK)
             setMultiTouchControls(true)
             isTilesScaledToDpi = true // street names stay readable on dense screens
-            setMapCenterOffset(0, -dp(130)) // the middle of what the sheet leaves visible
             overlayManager.tilesOverlay.setColorFilter(MapUtils.getColorFilter(isNight()))
             addMapListener(DelayedMapListener(object : MapListener {
                 override fun onScroll(event: ScrollEvent?) = false
@@ -164,19 +282,23 @@ class MainActivity : com.tambal_ban.core.ui.BaseActivity() {
         }
 
         binding.fabMyLocation.setOnClickListener {
-            myLocationOverlay?.myLocation?.let { point ->
-                binding.mapView.controller.setCenter(point)
-                binding.mapView.controller.setZoom(Constants.DEFAULT_ZOOM)
+            val overlay = myLocationOverlay
+            val point = overlay?.myLocation
+            when {
+                overlay == null -> checkLocationPermission()
+                point == null -> Toast.makeText(this, R.string.map_location_not_found, Toast.LENGTH_SHORT).show()
+                else -> {
+                    binding.mapView.controller.setZoom(Constants.DEFAULT_ZOOM)
+                    binding.mapView.controller.animateTo(point)
+                }
             }
         }
     }
 
     private fun setupObservers() {
         viewModel.workshops.observe(this) { workshops ->
-            workshopAdapter.selectedId = workshops.firstOrNull()?.id
             workshopAdapter.submitList(workshops)
-            renderMarkers()
-            updateSheetTitle(workshops)
+            showDetail(null)
             if (viewModel.isSearchResult) workshops.firstOrNull()?.let { binding.mapView.controller.animateTo(GeoPoint(it.lat, it.lon)) }
             updateUIStates()
         }
@@ -196,7 +318,6 @@ class MainActivity : com.tambal_ban.core.ui.BaseActivity() {
         viewModel.getLocationLiveData().observe(this) { location ->
             viewModel.onLocationUpdated(location)
             if (location != null) {
-                binding.fabMyLocation.visibility = View.VISIBLE
                 if (!hasCenteredOnUser) {
                     binding.mapView.controller.setCenter(GeoPoint(location.latitude, location.longitude))
                     binding.mapView.controller.setZoom(Constants.DEFAULT_ZOOM)
@@ -207,9 +328,13 @@ class MainActivity : com.tambal_ban.core.ui.BaseActivity() {
     }
 
     private fun updateSheetTitle(workshops: List<Workshop>) {
+        val picked = selected
         val count = workshops.size
-        binding.tvStraightLine.visibility = if (workshops.any { it.distance != null }) View.VISIBLE else View.GONE
+        binding.btnCloseDetail.visibility = if (picked != null) View.VISIBLE else View.GONE
+        binding.tvStraightLine.visibility =
+            if (picked == null && workshops.any { it.distance != null }) View.VISIBLE else View.GONE
         binding.tvSheetTitle.text = when {
+            picked != null -> picked.name
             count == 0 -> getString(if (viewModel.isSearchResult) R.string.title_search_results else R.string.title_nearby_workshops)
             viewModel.isSearchResult -> resources.getQuantityString(R.plurals.search_count, count, count)
             else -> resources.getQuantityString(R.plurals.nearby_count, count, count)
@@ -220,7 +345,15 @@ class MainActivity : com.tambal_ban.core.ui.BaseActivity() {
         val isLoading = viewModel.isLoading.value ?: false
         val error = viewModel.error.value
         val workshops = viewModel.workshops.value ?: emptyList()
-        val isSearching = binding.searchOverlay.etSearch.text.isNotEmpty()
+
+        binding.viewDetail.root.visibility = if (selected != null) View.VISIBLE else View.GONE
+        if (selected != null) {
+            binding.shimmerView.visibility = View.GONE
+            binding.rvWorkshopsNearby.visibility = View.GONE
+            binding.viewEmptyState.root.visibility = View.GONE
+            binding.viewErrorState.root.visibility = View.GONE
+            return
+        }
 
         // 1. Loading State
         if (isLoading) {
@@ -251,14 +384,9 @@ class MainActivity : com.tambal_ban.core.ui.BaseActivity() {
             binding.rvWorkshopsNearby.visibility = View.VISIBLE
             binding.viewEmptyState.root.visibility = View.GONE
         }
-
-        // 4. Global Sheet Visibility
-        val behavior = com.google.android.material.bottomsheet.BottomSheetBehavior.from(binding.bottomSheet)
-        if (workshops.isEmpty() && !isSearching && !isLoading) {
-            behavior.state = com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_HIDDEN
-        } else if (behavior.state == com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_HIDDEN) {
-            behavior.state = com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_COLLAPSED
-        }
+        binding.viewEmptyState.tvEmptyMessage.setText(
+            if (viewModel.workshops.value == null) R.string.map_waiting_location else R.string.empty_no_workshop
+        )
     }
 
     private fun checkLocationPermission() {
@@ -285,16 +413,13 @@ class MainActivity : com.tambal_ban.core.ui.BaseActivity() {
     }
 
     private fun selectWorkshop(workshop: Workshop) {
-        workshopAdapter.selectedId = workshop.id
-        renderMarkers()
+        showDetail(workshop)
         binding.mapView.controller.animateTo(GeoPoint(workshop.lat, workshop.lon))
-        val index = workshopAdapter.currentList.indexOfFirst { it.id == workshop.id }
-        if (index != -1) binding.rvWorkshopsNearby.smoothScrollToPosition(index)
     }
 
     private fun renderMarkers() {
         val map = binding.mapView
-        val selectedId = workshopAdapter.selectedId
+        val selectedId = selected?.id
         map.overlays.removeAll(map.overlays.filterIsInstance<Marker>())
         val ring = getColor(R.color.marker_ring)
         val signal = getColor(R.color.signal)
@@ -339,6 +464,7 @@ class MainActivity : com.tambal_ban.core.ui.BaseActivity() {
     override fun onResume() {
         super.onResume()
         binding.mapView.onResume()
+        showAccount()
         val app = application as com.tambal_ban.TambalBanApp
         app.inAppUpdateManager.checkForUpdate(this)
     }

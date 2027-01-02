@@ -48,33 +48,4 @@
             app:btnVariant="outlined" />
     </LinearLayout>
 
-    <LinearLayout
-        android:id="@+id/selectedActions"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:paddingHorizontal="20dp"
-        android:paddingBottom="12dp"
-        android:visibility="gone"
-        tools:visibility="visible">
-
-        <com.tambal_ban.core.ui.TambalButton
-            android:id="@+id/btnRouteSelected"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            app:btnIcon="@drawable/ic_route"
-            app:btnText="@string/action_route"
-            app:btnVariant="primary" />
-
-        <com.tambal_ban.core.ui.TambalButton
-            android:id="@+id/btnDetail"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:layout_weight="1"
-            app:btnText="@string/action_detail"
-            app:btnVariant="outlined" />
-    </LinearLayout>
-
 </LinearLayout>
