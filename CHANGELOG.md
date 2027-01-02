@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- *Lupa kata sandi?* on Masuk opens the reset page in the browser
 - *Kelola akun*: a screen of its own for signing out, editing the account and deleting it
 
 ### Changed
@@ -22,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - The ad inside the list is one compact row (about 72dp) instead of a card with a full-width button
 
 ### Fixed
+- Crash reports carry the account id from sign-in, and no longer after signing out
 - The *Tema gelap* switch showed *off* after changing the theme
 - A new profile photo no longer closes Edit akun and loses the name or phone being typed
 - Opening Daftar no longer leaves the Peta banner without pause and clean-up: each screen owns its banner

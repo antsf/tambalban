@@ -63,11 +63,19 @@
                 app:fieldLabel="@string/password_label"
                 app:fieldVariant="password" />
 
+            <TextView
+                android:id="@+id/tvForgot"
+                style="@style/Widget.Tambal.TextLink"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end"
+                android:text="@string/action_forgot_password" />
+
             <com.tambal_ban.core.ui.TambalButton
                 android:id="@+id/btnLogin"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
+                android:layout_marginTop="8dp"
                 app:btnText="@string/action_login"
                 app:btnVariant="primary" />
 

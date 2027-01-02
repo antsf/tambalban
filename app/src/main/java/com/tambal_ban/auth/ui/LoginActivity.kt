@@ -9,7 +9,9 @@ import android.view.View
 import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import com.tambal_ban.BuildConfig
 import com.tambal_ban.R
+import com.tambal_ban.core.utils.IntentUtils
 import com.tambal_ban.core.network.ServerError
 import com.tambal_ban.core.network.userMessage
 import com.tambal_ban.core.utils.AnalyticsHelper
@@ -47,6 +49,11 @@ class LoginActivity : com.tambal_ban.core.ui.BaseActivity() {
         binding.tvRegister.setOnClickListener {
             val intent = Intent(this, RegisterActivity::class.java)
             startActivity(intent)
+        }
+
+        // shortcut: assumes password reset is switched on in the server, as it is in production
+        binding.tvForgot.setOnClickListener {
+            IntentUtils.openWeb(this, BuildConfig.TAMBALBAN_API_URL + "/lupa-password")
         }
 
         binding.header.btnBack.setOnClickListener { finish() }

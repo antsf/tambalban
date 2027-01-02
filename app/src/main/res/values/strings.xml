@@ -75,6 +75,7 @@
     <string name="title_login">Masuk dulu, ya</string>
     <string name="login_subtitle">Akun dipakai untuk menambah dan melengkapi data. Mencari bengkel tidak perlu akun.</string>
     <string name="action_login">Masuk</string>
+    <string name="action_forgot_password">Lupa kata sandi?</string>
     <string name="label_no_account_prompt">Belum punya akun?</string>
     <string name="welcome_back">Selamat datang kembali!</string>
     <string name="error_auth_failed">Gagal masuk. Coba lagi.</string>

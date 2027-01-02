@@ -1,5 +1,6 @@
 package com.tambal_ban.core.network
 
+import com.tambal_ban.core.utils.CrashlyticsHelper
 import com.tambal_ban.core.utils.AuthPrefs
 import okhttp3.Interceptor
 import okhttp3.Response
@@ -26,6 +27,7 @@ class AuthInterceptor(private val authPrefs: AuthPrefs) : Interceptor {
 
         if (response.code == 401 && !isAuthRequest) {
             authPrefs.clear()
+            CrashlyticsHelper.clearUserId()
         }
 
         return response
