@@ -259,6 +259,7 @@ class MainActivity : com.tambal_ban.core.ui.BaseActivity() {
         binding.bottomSheet.parent.let { it as View }.addOnLayoutChangeListener { parent, _, _, _, _, _, _, _, _ ->
             parent.post { fitSheet(parent) }
         }
+        binding.bottomSheet.addOnLayoutChangeListener { view, _, _, _, _, _, _, _, _ -> view.post { onSheetMoved() } }
         binding.sheetHeader.addOnLayoutChangeListener { header, _, _, _, _, _, _, _, _ ->
             header.post { if (sheet.peekHeight != header.height) sheet.peekHeight = header.height }
         }
@@ -284,6 +285,7 @@ class MainActivity : com.tambal_ban.core.ui.BaseActivity() {
 
     private fun onSheetMoved() {
         val parent = binding.bottomSheet.parent as View
+        if (!binding.bottomSheet.isLaidOut) return // its position means nothing yet
         // Nearly fully open, the button and the credit would sit on the search field
         val visibility = if (searching || binding.bottomSheet.top < parent.height * 0.4f) View.INVISIBLE else View.VISIBLE
         binding.fabMyLocation.visibility = visibility
